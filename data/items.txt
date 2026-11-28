@@ -1,0 +1,13 @@
+COURSE|C001|WIX1002|Fundamentals of Programming|FSKTM|ALL|5
+COURSE|C002|WIA1002|Data Structure|FSKTM|Software Engineering|5
+COURSE|C003|GIG1012|Philosophy and Current Issues|UNI|General studies|2
+COURSE|C004|KIE1001|Electrical Circuits|ENG|Electrical Engineering|3
+CAFE|F001|Cafe Siswa FSKTM|Rice sets, drinks|FSKTM
+CAFE|F002|KK8 Cafe|Roti canai, supper until 1 am|Kolej Kediaman 8
+CAFE|F003|KK12 Cafe|Nasi lemak, drinks|Kolej Kediaman 12
+STUDYSPOT|S001|Main Library, Level 2|Quiet floor, sockets along the walls|Main Library
+STUDYSPOT|S002|UM Makerspace|Big tables, sockets everywhere|Makerspace
+STUDYSPOT|S003|Za'ba Memorial Library|Calm, usually free seats|Za'ba Memorial Library
+PARTY|P001|Party A|Fictional party for the demo
+PARTY|P002|Party B|Fictional party for the demo
+PARTY|P003|Party C|Fictional party for the demo

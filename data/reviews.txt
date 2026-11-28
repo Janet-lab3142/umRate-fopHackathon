@@ -1,0 +1,3 @@
+R0001|F003|U2102345|2026/2027-S1|5|5|4|2|VISIBLE|2026-11-11||RM5.50 nasi lemak is unbeatable. No air-con, so skip the jacket.
+R0002|C001|U2102345|2026/2027-S1|4|4|5|4|VISIBLE|2026-11-24||Lab sheets are the best preparation for the final exam. Start the project early.
+R0003|P002|U2102345|2026/2027-S1|4|4|3|4|VISIBLE|2026-11-25||Their monthly updates make it easy to see what they actually did.
