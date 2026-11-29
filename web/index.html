@@ -1076,7 +1076,7 @@ function pageCat(cat) {
   const where = cat === 'course' && state.fac ? (state.dept || facName(state.fac)) : c.label;
   const latest = allReviews().filter(p => p.it.cat === cat).sort((a, b) => Date.parse(b.r.date) - Date.parse(a.r.date)).slice(0, 9);
   return `<div class="stack k-${cat}">
-    <header class="shead">${catPills(cat)}<h1>${c.label}</h1><p>${c.tag} <span style="color:var(--ink)">${all.length} listed · ${all.reduce((a, i) => a + count(i), 0)} ratings.</span></p>
+    <header class="shead"><h1>${c.label}</h1><p>${c.tag} <span style="color:var(--ink)">${all.length} listed · ${all.reduce((a, i) => a + count(i), 0)} ratings.</span></p>
       ${c.anon ? `<p class="anon">Every party review is anonymous. One review per party per semester, and AI holds back insults and personal attacks.</p>` : ''}</header>
     ${sub}
     <section><div class="head"><h2>Top rated${cat === 'course' && state.fac ? ' in ' + esc(where) : ''}</h2><div class="pills" aria-label="Filters">${c.filters.map(f => `<button class="pill" data-f="${esc(f[0])}" aria-pressed="${state.filter === f[0]}">${esc(f[0])}</button>`).join('')}</div></div>
