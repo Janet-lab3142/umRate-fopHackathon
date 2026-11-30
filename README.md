@@ -19,9 +19,9 @@ Demo logins in `data/users.txt`: student `U2102345` / `demo1234`, admin `A000000
 
 | Folder | What is in it |
 |---|---|
-| `src/umrate/model` | `RateableItem` → `Course`, `Cafe`, `StudySpot`, `StudentParty`; `User` → `Student`, `Admin`; `Review`; `Session` |
-| `src/umrate/exception` | `UMRateException` and its 17 subclasses (done; just throw them) |
-| `src/umrate/manager` | `UserManager`, `ItemManager`, `ReviewManager` (arrays + counters, all the rules) |
+| `src/umrate/model` | `RateableItem` → `Course`, `Cafe`, `StudySpot`, `StudentParty`; `User` → `Student`, `Admin`; `Review`; `Session`; `Suggestion` (R17) |
+| `src/umrate/exception` | `UMRateException` and its 19 subclasses (done; just throw them) |
+| `src/umrate/manager` | `UserManager`, `ItemManager`, `ReviewManager`, `SuggestionManager` (arrays + counters, all the rules) |
 | `src/umrate/storage` | `FileHandler`: every txt file in `data/` |
 | `src/umrate/ai` | `AIService`: moderation + summary + offline fallback |
 | `src/umrate/api` | `ApiServer` (routes listed in a comment), `JsonUtil` |

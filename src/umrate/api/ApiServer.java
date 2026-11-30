@@ -10,6 +10,7 @@ import umrate.exception.NotLoggedInException;
 import umrate.exception.UMRateException;
 import umrate.manager.ItemManager;
 import umrate.manager.ReviewManager;
+import umrate.manager.SuggestionManager;
 import umrate.manager.UserManager;
 import umrate.model.Session;
 import umrate.model.User;
@@ -31,6 +32,7 @@ public class ApiServer {
     private UserManager users;
     private ItemManager items;
     private ReviewManager reviews;
+    private SuggestionManager suggestions;
     private AIService ai;
     private FileHandler files;
     private String currentSemester;
@@ -38,11 +40,12 @@ public class ApiServer {
     private Session[] sessions = new Session[MAX_SESSIONS];
     private int sessionCount = 0;
 
-    public ApiServer(UserManager users, ItemManager items, ReviewManager reviews,
+    public ApiServer(UserManager users, ItemManager items, ReviewManager reviews, SuggestionManager suggestions,
                      AIService ai, FileHandler files, String currentSemester) {
         this.users = users;
         this.items = items;
         this.reviews = reviews;
+        this.suggestions = suggestions;
         this.ai = ai;
         this.files = files;
         this.currentSemester = currentSemester;
@@ -66,7 +69,7 @@ public class ApiServer {
      *   GET    /api/items?category=CAFE&sort=rating                       -> [{id, name, avgScore, reviewCount}]
      *   GET    /api/search?q=kk12                                         -> same as above
      *   GET    /api/items/{id}                                            -> {id, name, category, criteria[4], criteriaAvg[4], avgScore, distribution[5], reviewCount}
-     *   GET    /api/items/{id}/reviews                                    -> [{id, reviewer, scores[4], comment, date, helpful}]
+     *   GET    /api/items/{id}/reviews?page=1&size=8                      -> {reviews: [{id, reviewer, scores[4], comment, date, helpful}], total}
      *   GET    /api/items/{id}/summary                                    -> {pros, cons, verdict} or {error}
      *   POST   /api/reviews                  itemId, scores[4], comment (+ photo, R14)  -> {ok, status}
      *   PUT    /api/reviews/{id}             scores[4], comment          -> {ok}
@@ -79,9 +82,17 @@ public class ApiServer {
      *   POST / PUT / DELETE /api/admin/items[/{id}]                       -> {ok}
      *   GET    /api/admin/flagged                                         -> AI-flagged reviews + reported reviews
      *   POST   /api/admin/flagged/{id}       action: approve | delete    -> {ok}   (for a reported review: approve = keep it)
+     *   GET    /api/reviews/latest?page=1&size=8                          -> {reviews: [...], total}   (home feed, newest first)
+     *   POST   /api/suggestions              category, name, details     -> {ok, id, supporters}  (R17, signed in only)
+     *   GET    /api/me/suggestions                                        -> [{id, category, name, status, itemId, reason, date}]
+     *   GET    /api/admin/suggestions                                     -> WAITING ones, most supporters first
+     *   POST   /api/admin/suggestions/{id}   action: added (itemId) | rejected (reason)   -> {ok}
      *
      * R16: for a PARTY item, the three GET item routes (list by category, one item, its reviews) call
      * requireUser() first, so a guest gets NotLoggedInException (401). Search leaves parties out for guests.
+     *
+     * Paging: the frontend asks for 8 reviews at a time and loads the next page about one screen before the
+     * bottom. page starts at 1; reply with the slice plus total so the page knows when it has everything.
      *
      * After every change, save the matching file(s) with FileHandler.
      */

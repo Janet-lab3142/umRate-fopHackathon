@@ -5,9 +5,11 @@ import java.io.IOException;
 import umrate.exception.DataFileException;
 import umrate.manager.ItemManager;
 import umrate.manager.ReviewManager;
+import umrate.manager.SuggestionManager;
 import umrate.manager.UserManager;
 import umrate.model.RateableItem;
 import umrate.model.Review;
+import umrate.model.Suggestion;
 import umrate.model.User;
 
 /**
@@ -27,6 +29,7 @@ public class FileHandler {
     public static final String VOTES = DATA_DIR + "votes.txt";
     public static final String REPORTS = DATA_DIR + "reports.txt";
     public static final String SUMMARIES = DATA_DIR + "summaries.txt";
+    public static final String SUGGESTIONS = DATA_DIR + "suggestions.txt";   // R17
     public static final String CONFIG = DATA_DIR + "config.txt";
     public static final String PHOTOS_DIR = DATA_DIR + "photos/";   // R14 only
 
@@ -107,6 +110,24 @@ public class FileHandler {
     public void saveReports(ReviewManager reviews) throws IOException {
         // TODO Member A
         throw new UnsupportedOperationException("TODO saveReports");
+    }
+
+    // ---------- suggestions.txt: id|category|name|status|date|itemId|reason|supporters|details (R17) ----------
+
+    public void loadSuggestions(SuggestionManager suggestions) throws IOException {
+        // TODO Member A: same pattern as loadUsers; a missing file just means no suggestions yet
+        throw new UnsupportedOperationException("TODO loadSuggestions");
+    }
+
+    /** Split with a limit of 9 so details can never be cut in two; supporters are split on ";". */
+    public Suggestion parseSuggestion(String line, int lineNumber) throws DataFileException {
+        // TODO Member A
+        throw new UnsupportedOperationException("TODO parseSuggestion");
+    }
+
+    public void saveSuggestions(SuggestionManager suggestions) throws IOException {
+        // TODO Member A: one toFileLine() per suggestion
+        throw new UnsupportedOperationException("TODO saveSuggestions");
     }
 
     // ---------- summaries.txt: itemId|reviewCount|pros|cons|verdict (AI cache) ----------

@@ -4,6 +4,7 @@ import umrate.ai.AIService;
 import umrate.api.ApiServer;
 import umrate.manager.ItemManager;
 import umrate.manager.ReviewManager;
+import umrate.manager.SuggestionManager;
 import umrate.manager.UserManager;
 import umrate.storage.FileHandler;
 
@@ -18,17 +19,19 @@ public class Main {
         UserManager users = new UserManager();
         ItemManager items = new ItemManager();
         ReviewManager reviews = new ReviewManager();
+        SuggestionManager suggestions = new SuggestionManager();
 
         files.loadUsers(users);
         files.loadItems(items);
         files.loadReviews(reviews);
         files.loadVotes(reviews);
         files.loadReports(reviews);
+        files.loadSuggestions(suggestions);
         String semester = files.loadConfig("currentSemester", "2026/2027-S1");
 
         AIService ai = new AIService(System.getenv("UMRATE_AI_KEY"));   // null = offline fallback
 
-        ApiServer server = new ApiServer(users, items, reviews, ai, files, semester);
+        ApiServer server = new ApiServer(users, items, reviews, suggestions, ai, files, semester);
         server.start();
         System.out.println("UM-Rate running at http://localhost:" + ApiServer.PORT
                 + " (" + users.getUserCount() + " users, " + items.getItemCount() + " items, "

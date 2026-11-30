@@ -1,6 +1,6 @@
 <meta charset="utf-8">
 <title>UM-Rate</title>
-<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230B2447'/%3E%3Cpath d='M5.5 9v10a3.75 3.75 0 0 0 7.5 0V9v14V13.5a3 3 0 0 1 6 0V23M19 13.5a3 3 0 0 1 6 0V23' fill='none' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round' stroke='%23F2B200'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
@@ -11,17 +11,17 @@
   --bg: #F6F5F2;
   --surface: #FFFFFF;
   --soft: #EFEDE9;
-  --ink: #141414;
-  --ink2: #3D3C39;
+  --ink: #0B2447;     /* UM navy, reads almost black */
+  --ink2: #33415C;
   --muted: #74726C;
   --line: #E4E1DB;
-  --lav: #EBDDFB;
-  --lav-ink: #2B1B4D;
+  --lav: #FCEDB8;     /* soft UM gold */
+  --lav-ink: #3B2A00;
   --star: #F2B200;
   --good: #1F7A45;
   --bad: #C0352B;
   --warn: #B26A00;
-  --accent: #141414;
+  --accent: #0B2447;
   --tint: #EFEDE9;
   --grad: linear-gradient(140deg, #3D3C39, #8B887F);
   --shadow: 0 1px 2px rgba(20,20,20,.05), 0 12px 32px rgba(20,20,20,.08);
@@ -32,19 +32,19 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #111110; --surface: #1C1C1A; --soft: #242422; --ink: #F3F2EF; --ink2: #D4D2CC; --muted: #9D9A93; --line: #33322F;
-    --lav: #3B2C5C; --lav-ink: #EFE3FF; --star: #F7C548; --good: #6FD394; --bad: #F28B82; --warn: #F3B562; --accent: #F3F2EF; --tint: #242422;
+    --lav: #4A3B10; --lav-ink: #FFE7A3; --star: #F7C548; --good: #6FD394; --bad: #F28B82; --warn: #F3B562; --accent: #F3F2EF; --tint: #242422;
     --shadow: 0 1px 2px rgba(0,0,0,.4), 0 12px 32px rgba(0,0,0,.4); --shadow-lg: 0 2px 4px rgba(0,0,0,.4), 0 24px 60px rgba(0,0,0,.55);
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #111110; --surface: #1C1C1A; --soft: #242422; --ink: #F3F2EF; --ink2: #D4D2CC; --muted: #9D9A93; --line: #33322F;
-  --lav: #3B2C5C; --lav-ink: #EFE3FF; --star: #F7C548; --good: #6FD394; --bad: #F28B82; --warn: #F3B562; --accent: #F3F2EF; --tint: #242422;
+  --lav: #4A3B10; --lav-ink: #FFE7A3; --star: #F7C548; --good: #6FD394; --bad: #F28B82; --warn: #F3B562; --accent: #F3F2EF; --tint: #242422;
   --shadow: 0 1px 2px rgba(0,0,0,.4), 0 12px 32px rgba(0,0,0,.4); --shadow-lg: 0 2px 4px rgba(0,0,0,.4), 0 24px 60px rgba(0,0,0,.55);
   color-scheme: dark;
 }
 /* one colour per category: score numbers, chips, card tops */
-.k-course { --accent: #2450C4; --tint: #E7EDFC; --grad: linear-gradient(140deg, #1D3E9E 0%, #5B82E6 100%); }
+.k-course { --accent: #2563EB; --tint: #E6EEFD; --grad: linear-gradient(140deg, #1E4FC2 0%, #5B9BF2 100%); }
 .k-cafe { --accent: #C2410C; --tint: #FCEBE0; --grad: linear-gradient(140deg, #B2400F 0%, #F2955A 100%); }
 .k-spot { --accent: #15803D; --tint: #E1F2E7; --grad: linear-gradient(140deg, #0F5E31 0%, #4DB37C 100%); }
 .k-party { --accent: #6D28D9; --tint: #F0E7FC; --grad: linear-gradient(140deg, #4C1D95 0%, #A47BF0 100%); }
@@ -83,7 +83,7 @@ button { cursor: pointer; }
 .top.scrolled { border-bottom-color: var(--line); box-shadow: 0 6px 24px rgba(20,20,20,.05); }
 .topbar { display: flex; align-items: center; gap: 16px; }
 .logo { font-family: var(--display); font-weight: 800; font-size: 25px; letter-spacing: -0.04em; line-height: .9; display: inline-flex; align-items: center; gap: 7px; }
-.logo i { width: 11px; height: 11px; border-radius: 50%; background: #C9A7F5; display: inline-block; }
+.logo i { width: 11px; height: 11px; border-radius: 50%; background: #F2B200; display: inline-block; }
 .navpill { margin: 0 auto; display: flex; gap: 2px; padding: 5px; background: color-mix(in srgb, var(--soft) 88%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-radius: 18px; border: 1px solid var(--line); }
 .navpill a { padding: 9px 16px; border-radius: 13px; font-size: 15px; font-weight: 600; color: var(--ink2); white-space: nowrap; transition: background .2s, color .2s; }
 .navpill a:hover { color: var(--ink); }
@@ -176,7 +176,7 @@ details.demo summary { cursor: pointer; font-weight: 600; }
 .masonry.two { columns: 2 300px; }
 .cta { break-inside: avoid; margin-bottom: 16px; background: var(--lav); color: var(--lav-ink); border-radius: 26px; padding: 26px 24px; display: grid; gap: 14px; }
 .cta h3 { font-size: 26px; letter-spacing: -0.03em; }
-.cta .btn { background: #141414; color: #fff; }
+.cta .btn { background: #0B2447; color: #fff; }
 
 /* ---------- home: the wall ---------- */
 .wall { margin-top: 20px; border-radius: 48px; background: linear-gradient(180deg, var(--soft) 0%, var(--bg) 100%); padding: 70px 20px 56px; text-align: center; overflow: hidden; }
@@ -322,8 +322,11 @@ details.demo summary { cursor: pointer; font-weight: 600; }
 .repform b { font-size: 14.5px; }
 .repform .pill { font-size: 13px; padding: 7px 12px; }
 .vb .tick { width: 36px; height: 36px; border: 2.5px solid #fff; border-radius: 9px; display: grid; place-items: center; font-weight: 800; font-size: 20px; }
-.empty { padding: 48px 0; text-align: center; display: grid; gap: 16px; justify-items: center; }
-.empty p { font-family: var(--display); font-weight: 700; font-size: 26px; letter-spacing: -0.03em; color: var(--muted); }
+.empty { padding: 36px 16px 48px; text-align: center; display: grid; gap: 10px; justify-items: center; }
+.empty .art { width: 156px; height: auto; margin-bottom: 10px; }
+.empty h3 { font-size: 26px; letter-spacing: -0.03em; max-width: 26ch; }
+.empty p { font-size: 16px; color: var(--muted); max-width: 46ch; }
+.empty .actions { justify-content: center; margin-top: 10px; }
 .anon { background: var(--tint); color: var(--ink2); border-radius: 20px; padding: 16px 20px; font-size: 15.5px; }
 
 /* ---------- item page ---------- */
@@ -426,6 +429,47 @@ td.n { font-weight: 700; font-variant-numeric: tabular-nums; }
 @keyframes pop { from { transform: translateY(8px); opacity: 0; } }
 footer .wrap { display: flex; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; padding-block: 24px 36px; font-size: 13.5px; color: var(--muted); border-top: 1px solid var(--line); }
 
+/* ---------- progressive photos: a tiny blurred copy shows at once, the real photo fades in over it ---------- */
+.lq { position: relative; display: block; overflow: hidden; background: var(--soft); }
+.lq::before { content: ""; position: absolute; inset: -16px; background: var(--lq) center / cover no-repeat; filter: blur(14px) saturate(1.1); transform: scale(1.06); }
+.lq > img { position: relative; height: auto; opacity: 0; transition: opacity .45s ease; }
+.lq.in > img { opacity: 1; }
+.lq.now > img { transition: none; }
+.tile .vis > .lq, .ihead .pic > .lq { width: 100%; height: 100%; }
+.tc .card > .lq { position: absolute; inset: 0; z-index: 0; }
+.credits .lq { width: 84px; height: 62px; border-radius: 12px; }
+.credits .lq > img { width: 100%; height: 100%; }
+/* ---------- review feeds: columns filled by script, the next 8 load about a screen before the bottom ---------- */
+.masonry.js { columns: auto; display: flex; gap: 16px; align-items: flex-start; }
+.masonry.js > .mcol { flex: 1 1 0; min-width: 0; }
+.feedsent { height: 1px; }
+.feedend { text-align: center; color: var(--muted); font-size: 14px; padding-top: 6px; }
+/* ---------- suggest a listing (R17) ---------- */
+.suggestbar { display: flex; align-items: center; gap: 12px 16px; flex-wrap: wrap; background: var(--soft); border-radius: 20px; padding: 16px 20px; }
+.suggestbar span { flex: 1 1 240px; }
+.sglist { display: grid; gap: 12px; }
+.sg { display: flex; justify-content: space-between; align-items: center; gap: 14px 24px; flex-wrap: wrap; background: var(--soft); border-radius: 22px; padding: 18px 22px; }
+.sg > div:first-child { display: grid; gap: 3px; min-width: 0; flex: 1 1 260px; }
+.sg b { font-family: var(--display); font-size: 20px; letter-spacing: -0.02em; line-height: 1.2; }
+.sg small { color: var(--ink2); font-size: 14.5px; }
+.sg .date { font-size: 13.5px; color: var(--muted); }
+.sg .many { color: var(--ink); font-weight: 600; }
+.sg .place { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; color: var(--accent); }
+.sg .place::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+.sgside { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.sgno { flex-basis: 100%; display: grid; gap: 10px; background: var(--surface); border-radius: 16px; padding: 14px 16px; }
+.st { font-size: 13.5px; font-weight: 600; border-radius: 99px; padding: 7px 13px; background: var(--surface); white-space: nowrap; }
+.st.ok { background: color-mix(in srgb, var(--good) 14%, var(--surface)); color: var(--good); }
+.st.no { color: var(--muted); }
+/* home deck: say how the cards were picked, and show each card's helpful count */
+.fc .hf { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: var(--ink2); background: var(--soft); border-radius: 99px; padding: 4px 10px 4px 8px; justify-self: start; }
+.fc .hf svg { width: 14px; height: 14px; }
+.wall .tagline { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 18px; font-size: 14px; font-weight: 600; color: var(--ink2); background: var(--surface); border-radius: 99px; padding: 7px 14px; box-shadow: var(--shadow); }
+.wall .tagline svg { width: 15px; height: 15px; }
+/* UM colours: the home cover is a navy stage with a faint gold glow; the rest of the site stays cream */
+.wall:not(.hi) { background: radial-gradient(70% 60% at 50% 0%, rgba(242,178,0,.20), transparent 70%), linear-gradient(180deg, #0B2447 0%, #12336A 100%); }
+.wall:not(.hi) h1 { color: #FFFFFF; }
+.wall:not(.hi) .tagline { background: rgba(255,255,255,.12); color: #FFE7A3; box-shadow: none; border: 1px solid rgba(255,255,255,.18); }
 @media (max-width: 1080px) {
   .tall { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ihead, .igrid, .login { grid-template-columns: minmax(0, 1fr); }
@@ -506,6 +550,22 @@ const PHOTOS = {
   c2: { alt: 'Faculty of Business and Economics building', by: 'Cerevisae', lic: 'CC BY-SA 4.0', url: 'https://commons.wikimedia.org/wiki/File:Faculty_of_business_and_economics_University_of_Malaya.jpg' },
   c3: { alt: 'Information Technology Centre (Pusat Teknologi Maklumat)', by: 'Cerevisae', lic: 'CC BY-SA 4.0', url: 'https://commons.wikimedia.org/wiki/File:Information_technology_centre,_University_of_Malaya.jpg' },
   c4: { alt: 'UM exam building between the trees', by: 'Vincent60030', lic: 'CC BY-SA 4.0', url: 'https://commons.wikimedia.org/wiki/File:UM_Exam_building_near_trees_vertical.jpg' }
+};
+/* tiny 24px copies of each photo, shown blurred while the real photo loads */
+const LQIP = {
+  f1: [500, 375, 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAASABgDASIAAhEBAxEB/8QAFwABAQEBAAAAAAAAAAAAAAAAAAQFAf/EACcQAAICAgIAAwkAAAAAAAAAAAEDAAIEEQVBEhTBFSExMjNCUYGR/8QAFgEBAQEAAAAAAAAAAAAAAAAABAAB/8QAHBEAAQQDAQAAAAAAAAAAAAAAAAECETEDEiET/9oADAMBAAIRAxEAPwCWvtDJd4fNLWsH7QR+pY/Dd5RzMqtL0NCA+o+metj1kfDZOPk2di5760qdFNt6FD36TRZm047aLZSslLamhpU+8jsH+wLn5ZRVoTj89Inpkcby5wW3U/TK9XoYma9tb8g9ddBZYSsE/Lv8RFbPWgjmrPCJ/wAZzFJtcgkka7iJZaJ1FrANVOhsdxEQzjD/2Q=='],
+  f3: [500, 667, 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAgABgDASIAAhEBAxEB/8QAGAAAAwEBAAAAAAAAAAAAAAAAAAQFBgP/xAAnEAACAgEDAwIHAAAAAAAAAAABAgMRAAQFEhMhMUFRImFxgZGh0f/EABYBAQEBAAAAAAAAAAAAAAAAAAMEAf/EABwRAAIDAQADAAAAAAAAAAAAAAACAQMREgRhkf/aAAwDAQACEQMRAD8Ag7CCdQzCXhS9/hu/2M0cwGk0krseTlA115GKQwxbIbjhD9Q0efcivrjR3gMpvTgn7YDeSqNzgkUM0bpldbuQGneMRARM4PFSfPcd/wAYY9u+zy6uJdRp0WN2tiqi7v0I/mGLGSZ1Pr5Be3uRZAEBvg3tkpWVVZm8DNFq4o9UKkQfJgaOJrtcAclpJOPsDkllUu2jJZyuHeIIOm9LYQA3hjISBYHDOCy1xv1wynMAP//Z'],
+  f2: [500, 888, 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAArABgDASIAAhEBAxEB/8QAGQAAAgMBAAAAAAAAAAAAAAAAAAUCBAYD/8QAKhAAAQMDAgUEAgMAAAAAAAAAAQIDBAAFERIhExQxQVEGMmGRInEjUtH/xAAXAQEBAQEAAAAAAAAAAAAAAAADAQIE/8QAHxEBAAICAgIDAAAAAAAAAAAAAQACERIDITFBBDJR/9oADAMBAAIRAxEAPwBXD5uFbGwww6y64s61Fsgnx17YqU23zZUzjxwzlSE6gVgFasbkCr7T5locaeWVtOoIIOOnmlcjgsTNTsrhcLBLYyVbDt+65y9ttq+Y2pjW06W2JDT/ACXPK1E+3OAn90VILbujRfRnJ9yBjKD/AJRUuNnKpJXo8RpcI7LaOTYkhi5EalFpvLWf6ZJJ+M0jcgNyrI5cXpKTKSTkah52GKaWls3SWovNLZXwiQ+Ukau2R2zvVJuzwk3xuFzxDRVhTm3Xx4pqVsKPrvr8ktaqGJyaYjW2PGWYxeedQFrWVqTgHsMHxRWoNgeaiKK5jfLNDLfFa1qR8DBG1FAqudohrj6y0qct2d+C0qXoGlOc7fI+tqy95jMQvUDDuhPLqUh1SE9AM/kB9VrPUjaIyEqYSGyMjKfG1ZH1HvMOT7W0AfVN8XLdM+oPNjUZsrhIkSGXeE2nC86FLOBjqKKT+lpDsuzOokq4qWFaWwsA6RjpRRPHatk6mi4k/9k='],
+  f4: [500, 375, 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAASABgDASIAAhEBAxEB/8QAFwABAQEBAAAAAAAAAAAAAAAAAAUDBP/EACgQAAIBAwMCBQUAAAAAAAAAAAECAwAEEQUhMRNBBhIUMoE0UWGR8P/EABkBAAIDAQAAAAAAAAAAAAAAAAEDAAIEBf/EAB0RAAIDAAIDAAAAAAAAAAAAAAABAgMRITIEM0H/2gAMAwEAAhEDEQA/AKOjm4v7We+lYRxofKsS8AY+/JPFc87Klv17qVkyQAo3O55x+BmtdM1yzttMFqYnWVQRjsxPepF+tzeRr6dUWTLJhH7b7j4qtkHGWpYh0HvZmUOpWlzM6wMcKcDIpUWCyntHjMpaJHY9RwfaP4GlSFdbXOhlLHwyjcbSqRXTp/1Ge4Ax+6Urp2etmf6a+IAOjjAwZ1BHxSlKX4vVgP/Z'],
+  f5: [500, 375, 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAASABgDASIAAhEBAxEB/8QAFwABAQEBAAAAAAAAAAAAAAAAAAUGB//EACcQAAIBBAIABAcAAAAAAAAAAAECAwAEBREGIRITIkEjMTI1YYGx/8QAFgEBAQEAAAAAAAAAAAAAAAAAAgEE/8QAHhEAAwACAQUAAAAAAAAAAAAAAAECAxEhMTJBQlH/2gAMAwEAAhEDEQA/ANFkb3EYlxHOoBX0qp2zEVDzHLJTNHaWCRJF0zErvfuBUrlSmHOzxgAmQhgT3+vxU+DFzOnmRQzSE9bVSQDWKrpNps1zC1s6HxzPLlLZ2a2VHi0C3WmNKzOPyM+NubLHR2aQyyuBKWBBI2O6Ulkv4Co5KPMYo/iv5a+LxL6td/MVX4h9lQ++z/TSlXJ3ovoSBFG3LpHaNCwb6io3SlKePoKvB//Z'],
+  s1: [500, 375, 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAASABgDASIAAhEBAxEB/8QAGAABAQEBAQAAAAAAAAAAAAAAAAUEBgf/xAAmEAACAQMCBAcAAAAAAAAAAAABAgMABBESIQUTMUEUMlGBkaHR/8QAFwEBAQEBAAAAAAAAAAAAAAAAAgQAAf/EABgRAQEBAQEAAAAAAAAAAAAAAAEAEQIh/9oADAMBAAIRAxEAPwDC/EOIRqyzcPTSFyX1AAe+4qNdzvqLPAV1dMEV6RcC0WLmNdxAEeVmGfiuXv7yAynnxpMI5DoDdCPX6oLj7Lk08ucgMcqthCXHfIIpVW8lsDG3gYCu+SQvbH7SnziQdGo32zNU6fdd6UqZqSwuSrAqcHPalKVm6X//2Q=='],
+  s2: [500, 375, 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAASABgDASIAAhEBAxEB/8QAFwABAQEBAAAAAAAAAAAAAAAAAAUDBv/EACMQAAICAQMEAwEAAAAAAAAAAAECAxEABBJBBQYhMRMiYTP/xAAWAQEBAQAAAAAAAAAAAAAAAAADBAL/xAAcEQACAQUBAAAAAAAAAAAAAAAAAQIDESExQRL/2gAMAwEAAhEDEQA/AKKTqwNj61ZvNo/jCALsCe64yYul1MhZVMkJCVQbcDZ/cn6qbWacSkS7lidY6arsi+OPGZi1fJqadsHXRQM380sH3QxnN6Druun1LQpKzs4pdqgV+YxlYll6TNO2WZ1nZ2LHd7JvMeuRxgghF+0w3ePfjnGMk6X8KfbUaKVKooN8DGMY1PQFTZ//2Q=='],
+  s3: [500, 281, 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAANABgDASIAAhEBAxEB/8QAGAAAAwEBAAAAAAAAAAAAAAAAAAMGBAf/xAAiEAACAQMEAgMAAAAAAAAAAAABAgMABBEFEhMhUXExQUL/xAAXAQADAQAAAAAAAAAAAAAAAAAAAQID/8QAGBEBAQEBAQAAAAAAAAAAAAAAAQARAhL/2gAMAwEAAhEDEQA/AJG1F3BIsqho2LdYGCD9ZroVprU0FnFzW0l3hBu6OAfZpsb7ekRV9Ck31xIi7FPZGSagMg5orW55ZLyWXjZMOWA+dvfmitWpHEhcfnJI80Vl4JJjf//Z'],
+  c1: [500, 375, 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAASABgDASIAAhEBAxEB/8QAGAABAAMBAAAAAAAAAAAAAAAAAAMFBgT/xAAlEAABAwMDBAMBAAAAAAAAAAABAAIDBAURBhIxEyFBUWFxsdH/xAAXAQEBAQEAAAAAAAAAAAAAAAAAAQID/8QAFhEBAQEAAAAAAAAAAAAAAAAAAAER/9oADAMBAAIRAxEAPwDTadpqfTtjhpa6ohjly5z3F2ASfWefCp71r6mpy6C1sMjuOqR+N/qy9znu9d3rjJJgYAGAB74VNtnjcWuhjj7dsHKaJLxd7hdMGslldGHEtD3Zwfj0i46hkrgBte7HgDKKaNpESc5JSRjHNO5rT9hEVFc6OMdQhjQdp4CIi5xqP//Z'],
+  c2: [500, 375, 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAASABgDASIAAhEBAxEB/8QAGQABAQEAAwAAAAAAAAAAAAAAAAYDAgQF/8QAKhAAAgAEBAUDBQAAAAAAAAAAAQIAAwQREiExQQYiJFFxBRMUFkKBobH/xAAXAQEAAwAAAAAAAAAAAAAAAAACAQME/8QAGxEAAgIDAQAAAAAAAAAAAAAAAAECMRESExT/2gAMAwEAAhEDEQA/AOx9b1JlOWpkDhAFGYBO7eNMv3GtHxatU8paikK4hm6NcX722Fol5XyJrIJdXSkSuVfcYAkdvEbyZCzZSOZtPcHmGVv6IXVRdgcSxTiL00g9QRbYqRfxCI6fST1QY8JAzBJGnbWEH05poOqRRLSUuBemk6D7BHmVlNTpPTDIlLzbIBvCEQ6LThUZIqjIW0/EIQjLKwM//9k='],
+  c3: [500, 375, 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAASABgDASIAAhEBAxEB/8QAGAABAAMBAAAAAAAAAAAAAAAAAAMEBQL/xAAnEAACAQMDAwMFAAAAAAAAAAABAgMABBEFITESQWETFCIyUYGS0f/EABcBAAMBAAAAAAAAAAAAAAAAAAECBAD/xAAeEQABAwQDAAAAAAAAAAAAAAAAAQIRAwQSEzEyQf/aAAwDAQACEQMRAD8AjPs2025u4SSellBPAbbjI8+ak060ttQt0aP5sPrZcAjjG37du1ZMejyxrKIZo3SVAvJxzzVmC3nshGYGkjKkFujpOQCCRW2vymQ4JEQUp5oLbUJ4m9TCMRv/ACldzWYdT68fXcuRl9wGP3POfxSilzUT0TQimaJHVsq7A+DW3psjuvzdm27nNKUHDtLFxsmRscjcUpSoanZSlvB//9k='],
+  c4: [500, 667, 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAgABgDASIAAhEBAxEB/8QAGQAAAwADAAAAAAAAAAAAAAAAAAUGAgQH/8QAKxAAAgEDAwEFCQAAAAAAAAAAAQIDAAQRBRIhIgYTMWFxFBVBUXKBscHw/8QAFgEBAQEAAAAAAAAAAAAAAAAAAQIA/8QAFxEBAQEBAAAAAAAAAAAAAAAAABEBAv/aAAwDAQACEQMRAD8AZvJHJcXD9ZlBjjZSONuQwb08RS3Q4Tb9sHhXgMGI+/NM3lUwW6b9jJAj5zwd3Rg+XNLleSLtJazxRlpBE6lfmQp4qkKyeRIDiWVE9WFFcm1bU7y71hml7xDu27ORjyxgUUb20W88AKxPk9VpGMfS4P7rWWS4aSOa3jR5Y9xXc20A+A/NN0087Ivan7xkj2FU4Uj+FYXNupTCR7APDFamIK006SK+jmvQWkdyzKCQxPPln4UVU+7rUTCSSBGJPDlRkUVML//Z'],
+  gate: [1312, 846, 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAPABgDASIAAhEBAxEB/8QAFwAAAwEAAAAAAAAAAAAAAAAAAAQFBv/EACcQAAICAgAEBQUAAAAAAAAAAAECAwQAEQUSEzEUISIyUUFhkaHR/8QAFgEBAQEAAAAAAAAAAAAAAAAAAAEC/8QAGREBAAMBAQAAAAAAAAAAAAAAAQACMREi/9oADAMBAAIRAxEAPwB7h9qBKaT+ICxldB1XbM323oZYjswWanWrxNKoUb6jcrL9Pg5hK98iOtFC8idA+nSj4H8y7DxZgkRhMyBYV5gQpVgN72PwMzazZ9QHMjlh2sx2JkrwBIUO0ZS4J1v3b1+sMzV/jEtIzgWGijkVgVWMdz5d8MirkT//2Q==']
 };
 const CATS = {
   course: { label: 'Courses', one: 'Course', tag: 'How hard, how heavy and how useful, before you register.', crit: ['Difficulty', 'Workload', 'Usefulness', 'Teaching materials'],
@@ -660,7 +720,14 @@ const state = {
   flagged: [
     { id: 'R0091', item: 'P003', s: [1, 1, 1, 1], text: 'This party is corrupt and everyone knows it.', date: '25 Nov 2026', reason: 'Serious accusation with no evidence given' },
     { id: 'R0094', item: 'F002', s: [1, 1, 1, 1], text: 'Worst cafe. Everyone rate it 1 star, let us bring it down.', date: '26 Nov 2026', reason: 'Asks others to manipulate the score' }
-  ]
+  ],
+  /* R17: listings students asked for. by = everyone who suggested it; status WAITING / ADDED / REJECTED */
+  suggestions: [
+    { id: 'SG001', cat: 'course', name: 'WIA2005 Algorithm Design and Analysis', details: 'FSKTM, Software Engineering, Year 2', by: ['U2100011', 'U2100187', 'U2100452'], status: 'WAITING', date: '27 Nov 2026' },
+    { id: 'SG002', cat: 'cafe', name: 'KK3 Cafe', details: 'Next to Kolej Kediaman 3, open until 10 pm', by: ['U2100093'], status: 'WAITING', date: '25 Nov 2026' },
+    { id: 'SG003', cat: 'spot', name: 'Engineering Library, Level 1', details: 'Faculty of Engineering, 8 am to 10 pm', by: ['U2102345'], status: 'WAITING', date: '24 Nov 2026' }
+  ],
+  pages: {}
 };
 
 /* ---------- setup ---------- */
@@ -705,7 +772,7 @@ function locked(cat) { return cat === 'party' && !state.user; }
 function openReviews() { return allReviews().filter(p => !locked(p.it.cat)); }
 const lockMark = () => ICON.lock.replace('class="ico"', 'class="lk" aria-label="Students only"');
 function lockedPage(route) {
-  return `<div class="stack"><section class="locked"><div class="bg" role="img" aria-label="The Universiti Malaya main gate"></div><span class="lockic">${ICON.lock}</span><span class="label">For UM students</span>
+  return `<div class="stack"><section class="locked"><div class="bg" role="img" aria-label="The Universiti Malaya main gate" style="background-image:url(img/gate.webp),url(${LQIP.gate[2]})"></div><span class="lockic">${ICON.lock}</span><span class="label">For UM students</span>
     <h1>Party ratings are for UM students only.</h1>
     <p>Party reviews are anonymous and are about student groups on campus, so only signed-in UM students can read them. Courses, food and study spots are open to everyone.</p>
     <div class="actions"><a class="btn" href="#login" data-after="${esc(route)}">Sign in with your matric number</a><a class="btn line" href="#home">Back home</a></div>
@@ -713,7 +780,18 @@ function lockedPage(route) {
 }
 function bindLocked() { const a = document.querySelector('[data-after]'); if (a) a.onclick = () => { state.after = a.dataset.after; }; }
 /* a photo is either a sample key (img/f1.jpg) or a data URL the student just uploaded */
-function photoSrc(p) { return !p ? null : PHOTOS[p] ? `img/${p}.jpg` : p; }
+function photoSrc(p) { return !p ? null : p === 'gate' ? 'img/gate.webp' : PHOTOS[p] ? `img/${p}.jpg` : p; }
+/* sample photos sit on their blurred 24px copy and fade in once loaded, so a photo box is never blank */
+let renderedAt = 0;
+function photoTag(p, alt, attrs = '') {
+  const src = photoSrc(p), q = LQIP[p];
+  if (!src) return '';
+  if (!q) return `<img src="${src}" alt="${esc(alt)}" ${attrs} onerror="imgFail(this)">`;
+  return `<span class="lq" style="--lq:url(${q[2]})"><img src="${src}" alt="${esc(alt)}" width="${q[0]}" height="${q[1]}" ${attrs} onload="lqIn(this)" onerror="imgFail(this)"></span>`;
+}
+/* photos already in the browser cache appear at once; only the ones that really had to load fade in */
+function lqIn(img) { const w = img.parentNode; if (!w || !w.classList) return; if (performance.now() - renderedAt < 80) w.classList.add('now'); w.classList.add('in'); }
+function lqSettle(root) { root.querySelectorAll('.lq > img').forEach(img => { if (img.complete && img.naturalWidth) img.parentNode.classList.add('now', 'in'); }); }
 function photoAlt(p, fallback) { return PHOTOS[p] ? PHOTOS[p].alt : fallback; }
 function hook(it) {
   if (it.cat === 'course') return `${word('course', 0, it.crit[0])} content · ${word('course', 1, it.crit[1]).toLowerCase()} workload`;
@@ -768,7 +846,7 @@ function fanCard(it, r) {
     ${stars(reviewOverall(it.cat, r.s))}
     <p class="text">${esc(r.text)}</p>
     <span class="place">${esc(placeLabel(it))}</span>
-    <span class="date">${esc(r.date)}</span></a>`;
+    <span class="hf">${ICON.thumb}${r.helpful} found this helpful</span></a>`;
 }
 /* a review in a masonry list. opts.place shows where it is from; opts.full shows scores + helpful */
 function reviewCard(it, r, opts = {}) {
@@ -779,7 +857,7 @@ function reviewCard(it, r, opts = {}) {
   return `<${Tag} class="rv k-${it.cat}"${href}>
     <div class="who">${avatar(it, r)}<span><b>${esc(displayName(it, r))}${r.me && state.user ? '<span class="youtag">You</span>' : ''}</b>${opts.full ? `<small>${esc(r.date)} · ${esc(r.sem)}</small>` : ''}</span></div>
     ${stars(reviewOverall(it.cat, r.s))}
-    ${src ? `<div class="ph"><img src="${src}" alt="${esc(photoAlt(r.photo, 'Photo from ' + displayName(it, r)))}" loading="lazy" onerror="imgFail(this)"></div>` : ''}
+    ${src ? `<div class="ph">${photoTag(r.photo, photoAlt(r.photo, 'Photo from ' + displayName(it, r)), 'loading="lazy"')}</div>` : ''}
     ${opts.note || ''}<p class="text">${esc(r.text)}</p>
     ${opts.full ? `<div class="scores">${scores}</div>` : ''}
     ${opts.place || !opts.full ? `<span class="place">${esc(placeLabel(it))}</span>` : ''}
@@ -819,9 +897,9 @@ function ctaCard() {
 /* the coloured block used when an item has no photo: a big course code, a ballot, or the name */
 /* a photo that did not load: places get their colour block, other photos just disappear (never a broken image) */
 function imgFail(img) {
-  const it = img.dataset.fid && find(img.dataset.fid);
-  if (it) { img.outerHTML = visual(it).replace('No photos yet', 'Photo could not load'); return; }
-  const ph = img.closest('.ph'); (ph || img).remove();
+  const box = img.closest('.lq') || img, it = img.dataset.fid && find(img.dataset.fid);
+  if (it) { box.outerHTML = visual(it).replace('No photos yet', 'Photo could not load'); return; }
+  const ph = img.closest('.ph'); (ph || box).remove();
 }
 function visual(it) {
   if (it.cat === 'course') { const h = 212 + Math.max(0, FACULTIES.findIndex(f => f[0] === it.fac)) * 9; return `<div class="vb k-course" style="background:linear-gradient(140deg, hsl(${h} 62% 32%), hsl(${h + 8} 70% 62%))"><span class="fac" title="${esc(facName(it.fac))}">${it.fac === 'UNI' ? 'UNIVERSITY-WIDE' : esc(it.fac)}</span><span class="big">${esc(it.code)}</span><span class="sub">${esc(it.dept === "ALL" ? "Core for all departments" : deptLabel(it))}</span></div>`; }
@@ -831,7 +909,7 @@ function visual(it) {
 function tile(it, i) {
   const src = photoSrc(it.photo), n = count(it);
   return `<a class="tile k-${it.cat}" href="#item-${it.id}">
-    <div class="vis">${src ? `<img src="${src}" alt="${esc(photoAlt(it.photo, titleOf(it)))}" loading="lazy" data-fid="${it.id}" onerror="imgFail(this)">` : visual(it)}</div>
+    <div class="vis">${src ? photoTag(it.photo, photoAlt(it.photo, titleOf(it)), `loading="lazy" data-fid="${it.id}"`) : visual(it)}</div>
     <div class="body">${i !== undefined ? `<span class="rk">#${i + 1}${it.cat === 'course' ? ' · ' + esc(it.code) : ''}</span>` : ''}
       <span class="nm">${esc(titleOf(it))}</span><span class="hook">${esc(hook(it))}</span>
       <div class="sr"><span class="sc">${n ? f1(overall(it)) : '–'}</span><span>${stars(n ? overall(it) : 0)}<small>${n} ratings</small></span></div></div></a>`;
@@ -845,7 +923,7 @@ function sectionCard(cat) {
   const photo = SECTION_PHOTO[cat], total = its.reduce((a, i) => a + count(i), 0);
   const top = its[0];
   return `<a class="tc k-${cat}" href="#cat-${cat}">
-    <div class="card">${photo ? `<img src="img/${photo}.jpg" alt="" loading="lazy" onerror="imgFail(this)">` : ''}
+    <div class="card">${photo ? photoTag(photo, '', 'loading="lazy"') : ''}
       <span class="ttl">${c.label}</span><span class="dots"><i></i><i></i><i></i>&nbsp;${total} ratings</span>
       <div class="deck">
         ${top && !locked(cat) ? `<div class="glass">#1 ${esc(titleOf(top))}<small>${f1(overall(top))} ★ · ${count(top)} ratings</small></div>` : ''}
@@ -853,6 +931,121 @@ function sectionCard(cat) {
         <div class="glass">See all ${its.length}</div>
       </div></div>
     <div class="lbl"><h3>${c.label}</h3><p>${c.tag}</p><span class="plus" aria-hidden="true">${ICON.plusThin}</span></div></a>`;
+}
+
+/* ---------- empty states: a small drawing, what will appear here, and one thing to do next ---------- */
+const STAR = (x, y, f) => `<path transform="translate(${x} ${y})" fill="${f}" d="M0-6l1.8 3.7 4 .6-2.9 2.8.7 4L0 3.2-3.6 5.1l.7-4-2.9-2.8 4-.6z"/>`;
+const ART = {
+  card: `<svg class="art" viewBox="0 0 160 120" aria-hidden="true"><rect x="30" y="22" width="92" height="78" rx="14" fill="var(--soft)" transform="rotate(-7 76 61)"/><g transform="rotate(4 82 58)"><rect x="36" y="16" width="94" height="82" rx="14" fill="var(--surface)" stroke="var(--line)" stroke-width="2"/><circle cx="55" cy="36" r="8" fill="var(--lav)"/><rect x="69" y="32" width="40" height="8" rx="4" fill="var(--line)"/>${[0, 1, 2, 3, 4].map(i => STAR(54 + i * 14, 58, 'var(--line)')).join('')}<rect x="48" y="72" width="66" height="6" rx="3" fill="var(--line)"/><rect x="48" y="83" width="44" height="6" rx="3" fill="var(--line)"/></g><circle cx="128" cy="94" r="15" fill="var(--ink)"/><path d="M128 87v14M121 94h14" stroke="var(--bg)" stroke-width="3" stroke-linecap="round"/></svg>`,
+  bubble: `<svg class="art" viewBox="0 0 160 120" aria-hidden="true"><path d="M22 28a12 12 0 0 1 12-12h62a12 12 0 0 1 12 12v32a12 12 0 0 1-12 12H52l-16 13v-13h-2a12 12 0 0 1-12-12z" fill="var(--surface)" stroke="var(--line)" stroke-width="2"/>${[0, 1, 2, 3, 4].map(i => STAR(42 + i * 14, 36, 'var(--star)')).join('')}<rect x="36" y="50" width="56" height="6" rx="3" fill="var(--line)"/><path d="M62 52a12 12 0 0 1 12-12h62a12 12 0 0 1 12 12v32a12 12 0 0 1-12 12h-2v13l-16-13H74a12 12 0 0 1-12-12z" fill="var(--soft)" stroke="var(--muted)" stroke-width="2" stroke-dasharray="5 5" opacity=".75"/><path d="M105 60v22M94 71h22" stroke="var(--muted)" stroke-width="3" stroke-linecap="round"/></svg>`,
+  search: `<svg class="art" viewBox="0 0 160 120" aria-hidden="true"><rect x="26" y="18" width="80" height="84" rx="14" fill="var(--surface)" stroke="var(--line)" stroke-width="2"/><rect x="40" y="34" width="44" height="7" rx="3.5" fill="var(--line)"/><rect x="40" y="50" width="52" height="7" rx="3.5" fill="var(--soft)"/><rect x="40" y="66" width="34" height="7" rx="3.5" fill="var(--soft)"/><circle cx="104" cy="66" r="24" fill="var(--lav)" fill-opacity=".55" stroke="var(--ink)" stroke-width="5"/><path d="m121 83 17 17" stroke="var(--ink)" stroke-width="8" stroke-linecap="round"/><text x="104" y="75" text-anchor="middle" font-family="Inter Tight, Inter, sans-serif" font-weight="800" font-size="26" fill="var(--ink)">?</text></svg>`,
+  filter: `<svg class="art" viewBox="0 0 160 120" aria-hidden="true"><circle cx="46" cy="22" r="6" fill="var(--star)"/><circle cx="80" cy="14" r="6" fill="var(--lav)"/><circle cx="112" cy="24" r="6" fill="var(--line)"/><path d="M30 38h100l-38 38v26l-24 10V76z" fill="var(--surface)" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round"/><path d="M44 48h72" stroke="var(--line)" stroke-width="4" stroke-linecap="round"/></svg>`,
+  check: `<svg class="art" viewBox="0 0 160 120" aria-hidden="true"><circle cx="80" cy="60" r="44" fill="var(--soft)"/><circle cx="80" cy="60" r="30" fill="var(--surface)" stroke="var(--ink)" stroke-width="4"/><path d="m66 61 10 10 19-21" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>${STAR(126, 26, 'var(--star)')}${STAR(34, 92, 'var(--lav)')}</svg>`
+};
+function emptyState(art, title, text, actions) {
+  return `<div class="empty">${ART[art] || ''}<h3>${title}</h3>${text ? `<p>${text}</p>` : ''}${actions ? `<div class="actions">${actions}</div>` : ''}</div>`;
+}
+
+/* ---------- review feeds: 8 at a time; the next 8 are added about one screen before the bottom ---------- */
+const PAGE = 8;
+let feeds = {}, feedIO = null;
+function feed(key, list, cardFn, opts = {}) {
+  const shown = Math.min(list.length, Math.max(PAGE, state.pages[key] || 0));
+  feeds[key] = { list, cardFn, shown, noun: opts.noun || 'reviews' };
+  return `<div class="masonry${opts.two ? ' two' : ''}" data-feed="${key}">${list.slice(0, shown).map(cardFn).join('')}</div>${shown < list.length ? `<div class="feedsent" data-sent="${key}" aria-hidden="true"></div>` : feedEnd(feeds[key])}`;
+}
+function feedEnd(f) { return f.list.length > PAGE ? `<p class="feedend">You've seen all ${f.list.length} ${f.noun}.</p>` : ''; }
+/* the same column count CSS columns would pick (3 or 2 columns, at least 300px each), but every card stays in its column */
+function colsFor(el) { if (window.innerWidth <= 640) return 1; return Math.max(1, Math.min(el.classList.contains('two') ? 2 : 3, Math.floor((el.clientWidth + 16) / 316))); }
+function shortest(cols) { return cols.reduce((a, b) => b.offsetHeight < a.offsetHeight ? b : a); }
+function layoutFeed(el) {
+  if (!el._cards) el._cards = [...el.children];
+  const n = colsFor(el); if (el._n === n) return; el._n = n;
+  const cols = Array.from({ length: n }, () => { const c = document.createElement('div'); c.className = 'mcol'; return c; });
+  el.classList.add('js'); el.replaceChildren(...cols);
+  el._cards.forEach(c => shortest(cols).append(c));
+}
+function loadMore(key) {
+  const f = feeds[key], el = document.querySelector(`[data-feed="${key}"]`), sent = document.querySelector(`[data-sent="${key}"]`);
+  if (!f || !el || !sent || f.shown >= f.list.length) return false;
+  const tmp = document.createElement('div');
+  tmp.innerHTML = f.list.slice(f.shown, f.shown + PAGE).map((x, i) => f.cardFn(x, f.shown + i)).join('');
+  f.shown = Math.min(f.list.length, f.shown + PAGE); state.pages[key] = f.shown;
+  const cols = [...el.querySelectorAll(':scope > .mcol')];
+  [...tmp.children].forEach(c => { el._cards.push(c); cols.length ? shortest(cols).append(c) : el.append(c); });
+  if (f.shown >= f.list.length) { if (feedIO) feedIO.unobserve(sent); sent.outerHTML = feedEnd(f) || ''; }
+  else if (feedIO) { feedIO.unobserve(sent); feedIO.observe(sent); }   // observing again re-checks: still near the bottom = load another 8
+  return true;
+}
+function watchFeeds(root) {
+  if (feedIO) { feedIO.disconnect(); feedIO = null; }
+  root.querySelectorAll('.masonry').forEach(layoutFeed);
+  const sents = root.querySelectorAll('[data-sent]'); if (!sents.length) return;
+  if (typeof IntersectionObserver !== 'function') { sents.forEach(x => { while (loadMore(x.dataset.sent)); }); return; }
+  feedIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) loadMore(e.target.dataset.sent); }), { rootMargin: '0px 0px 100% 0px' });
+  sents.forEach(x => feedIO.observe(x));
+}
+window.addEventListener('resize', () => document.querySelectorAll('.masonry.js').forEach(layoutFeed));
+
+/* ---------- R17: suggest a listing that is missing ---------- */
+const MAX_WAITING_SUGGESTIONS = 3;
+const NOT_ADDED = ['Already listed', 'Not at UM', 'Not appropriate', 'Not enough detail'];
+const SUGGEST_DETAIL = { course: ['Course code, faculty and department', 'FSKTM, Software Engineering, Year 2'], cafe: ['Where is it?', 'Next to KK3, open until 10 pm'],
+  spot: ['Where is it, and when is it open?', 'Faculty of Engineering, 8 am to 10 pm'], party: ['Anything that helps us find it', 'Full name as it appears on the ballot'] };
+function norm(t) { return String(t).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); }
+function codeIn(t) { const m = String(t).match(/^\s*([a-z]{3,4}\d{4})/i); return m ? m[1].toUpperCase() : null; }
+function waitingOf(matric) { return state.suggestions.filter(x => x.status === 'WAITING' && x.by.includes(matric)); }
+function sugRow(x, admin) {
+  const n = x.by.length, c = CATS[x.cat];
+  const status = x.status === 'ADDED' ? `<a class="st ok" href="#item-${x.item}">Added · see it →</a>`
+    : x.status === 'REJECTED' ? `<span class="st no">Not added · ${esc(x.reason)}</span>` : `<span class="st">Waiting for a moderator</span>`;
+  const side = admin ? `<button class="btn sm" type="button" data-sadd="${x.id}">Add</button><button class="btn line sm" type="button" data-sno="${x.id}">Not added</button>` : status;
+  const no = admin && state.rejecting === x.id ? `<div class="sgno"><b>Why is it not being added?</b><div class="pills">${NOT_ADDED.map(r => `<button type="button" class="pill" data-snr="${esc(r)}" aria-pressed="${state.rejReason === r}">${esc(r)}</button>`).join('')}</div>
+      <div class="actions"><button type="button" class="btn sm" data-snsend="${x.id}">Confirm</button><button type="button" class="textbtn" data-sncancel>Cancel</button></div></div>` : '';
+  return `<article class="sg k-${x.cat}"><div><span class="place">${c.one}</span><b>${esc(x.name)}</b>${x.details ? `<small>${esc(x.details)}</small>` : ''}
+      <span class="date">${admin ? `<span class="${n > 1 ? 'many' : ''}">Suggested by ${n} ${n === 1 ? 'student' : 'students'}</span>` : 'Sent'} · ${esc(x.date)}</span></div><div class="sgside">${side}</div>${no}</article>`;
+}
+/* "Suggest" buttons anywhere: keep what was typed, then open the form (sign-in comes first for guests) */
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-suggest]'); if (!b) return;
+  const name = b.dataset.suggest || '';
+  state.sdraft = { cat: b.dataset.scat || (codeIn(name) ? 'course' : null), name, details: '', errs: {} };
+  location.hash = 'suggest';
+});
+function pageSuggest() {
+  const d = state.sdraft || (state.sdraft = { cat: null, name: '', details: '', errs: {} });
+  const left = Math.max(0, MAX_WAITING_SUGGESTIONS - waitingOf(state.user.matric).length), det = SUGGEST_DETAIL[d.cat] || ['Details', 'Where it is, or the course code'];
+  return `<form class="wform" id="sform" novalidate>
+    <div class="pills"><a class="pill" href="#search">← Search</a></div>
+    <div style="display:grid;gap:12px"><span class="label">Suggest a listing</span><h1>What should we add?</h1>
+      <p class="muted" style="font-size:17px">A moderator checks every suggestion before it is listed, then it shows up for everyone to rate. You can have ${MAX_WAITING_SUGGESTIONS} waiting at a time: <b style="color:var(--ink)">${left} left</b>.</p></div>
+    ${d.errs.top ? `<div class="alert bad"><b>${esc(d.errs.top.title)}</b> ${d.errs.top.html}<span class="exc">${esc(d.errs.top.exc)}</span></div>` : ''}
+    <div class="field"><label id="scatl">Section</label><div class="pills" role="radiogroup" aria-labelledby="scatl">${Object.entries(CATS).map(([k, c]) => `<button type="button" class="pill k-${k}" role="radio" data-scat="${k}" aria-checked="${d.cat === k}" aria-pressed="${d.cat === k}"><span class="dot"></span>${c.one}</button>`).join('')}</div>${d.errs.cat ? `<span class="msg">${esc(d.errs.cat)}</span>` : ''}</div>
+    <div class="field ${d.errs.name ? 'err' : ''}"><label for="sname">Name</label><input id="sname" maxlength="80" value="${esc(d.name)}" placeholder="${d.cat === 'course' ? 'WIA2005 Algorithm Design and Analysis' : d.cat === 'spot' ? 'Engineering Library, Level 1' : d.cat === 'party' ? 'Party D' : 'KK3 Cafe'}" autocomplete="off"><div class="hint"><span class="msg">${d.errs.name ? esc(d.errs.name) : ''}</span><span>2 to 80 characters</span></div></div>
+    <div class="field"><label for="sdet">${det[0]} <span style="font-weight:400;color:var(--muted)">(optional)</span></label><input id="sdet" maxlength="200" value="${esc(d.details)}" placeholder="${esc(det[1])}" autocomplete="off"></div>
+    <div class="actions"><button class="btn" type="submit">Send to the moderators</button><a class="textbtn" href="#search">Cancel</a></div>
+    <details class="demo"><summary>Demo: how to trigger each error</summary>Send it with no section or no name. Suggest “WIX1002”, which is already listed. Suggest “WIA2005”, which other students already asked for, to add your name to it; send it again to see the duplicate error. Send two new ones to reach the limit of 3.</details>
+  </form>`;
+}
+function bindSuggest() {
+  const d = state.sdraft, nm = document.getElementById('sname'), dt = document.getElementById('sdet');
+  const keep = () => { d.name = nm.value; d.details = dt.value; };
+  document.querySelectorAll('#sform [data-scat]').forEach(b => b.onclick = e => { e.stopPropagation(); keep(); d.cat = b.dataset.scat; d.errs.cat = null; render(true); });
+  document.getElementById('sform').onsubmit = e => {
+    e.preventDefault(); keep(); d.errs = {};
+    const me = state.user.matric, name = d.name.trim().replace(/\s+/g, ' '), details = d.details.trim();
+    if (!d.cat) { d.errs.cat = 'Pick a section.'; render(true); toast('Pick a section', 'Choose course, cafe, study spot or party.', 'bad', 'InvalidSuggestionException'); return; }
+    if (name.length < 2 || name.length > 80) { d.errs.name = 'Write 2 to 80 characters.'; render(true); toast('Name needed', 'Write 2 to 80 characters.', 'bad', 'InvalidSuggestionException'); return; }
+    const key = norm(name), code = codeIn(name);
+    const listed = state.items.find(i => norm(nameOf(i)) === key || norm(titleOf(i)) === key || (code && i.code === code));
+    if (listed) { d.errs.top = { title: 'Already listed.', html: `<a class="link" href="#item-${listed.id}">${esc(nameOf(listed))}</a> is on UM-Rate already, so you can rate it now.`, exc: 'DuplicateSuggestionException' }; render(true); toast('Already listed', `${nameOf(listed)} is on UM-Rate already.`, 'bad', 'DuplicateSuggestionException'); return; }
+    const same = state.suggestions.find(x => x.status === 'WAITING' && x.cat === d.cat && (norm(x.name) === key || (code && codeIn(x.name) === code)));
+    if (same && same.by.includes(me)) { d.errs.top = { title: 'Already suggested.', html: `You suggested ${esc(same.name)} on ${esc(same.date)}. A moderator will look at it soon.`, exc: 'DuplicateSuggestionException' }; render(true); toast('Already suggested', 'You sent this one before.', 'bad', 'DuplicateSuggestionException'); return; }
+    if (waitingOf(me).length >= MAX_WAITING_SUGGESTIONS) { d.errs.top = { title: 'Limit reached.', html: `You have ${MAX_WAITING_SUGGESTIONS} suggestions waiting. Send another once a moderator has checked one.`, exc: 'TooManySuggestionsException' }; render(true); toast('Too many waiting', `You can have ${MAX_WAITING_SUGGESTIONS} suggestions waiting at a time.`, 'bad', 'TooManySuggestionsException'); return; }
+    if (same) { same.by.push(me); toast('Added your name to it', `${same.by.length} students have asked for ${same.name}. Moderators see the most-asked first.`); }
+    else { state.suggestions.unshift({ id: 'SG' + String(state.suggestions.length + 1).padStart(3, '0'), cat: d.cat, name, details, by: [me], status: 'WAITING', date: '26 Nov 2026' }); toast('Sent to the moderators', 'Follow it under Your reviews.'); }
+    state.sdraft = null; location.hash = 'me';
+  };
 }
 
 /* ---------- chrome ---------- */
@@ -915,11 +1108,11 @@ function pageHome() {
   /* deck order: the most helpful in the middle, the rest alternating out to both sides */
   const order = fan.slice(), mid = Math.floor(order.length / 2);
   const total = state.items.reduce((a, i) => a + count(i), 0);
-  const latest = openReviews().sort((a, b) => Date.parse(b.r.date) - Date.parse(a.r.date)).slice(0, 11);
-  const cards = latest.map(p => reviewCard(p.it, p.r)); cards.splice(3, 0, ctaCard());
+  const latest = openReviews().sort((a, b) => Date.parse(b.r.date) - Date.parse(a.r.date));
+  latest.splice(3, 0, { cta: true });
   return `<div class="stack">
     ${state.user ? welcomeBlock() : `<section class="wall">
-      <h1>Rated by students.</h1>
+      <span class="tagline">${ICON.thumb}The most helpful reviews this semester</span><h1>Rated by students.</h1>
       <div class="fan loop" data-mid="${mid}">${deckOrder(order).map(p => fanCard(p.it, p.r)).join('')}</div>
     </section>`}
     <section>
@@ -928,7 +1121,7 @@ function pageHome() {
     <section><div class="head"><div><h2>Find your next…</h2><p>Four sections, each rated on what matters for it.</p></div></div>
       <div class="tall">${Object.keys(CATS).map(sectionCard).join('')}</div></section>
     <section><div class="head"><div><h2>Fresh from campus</h2><p>The newest reviews this semester.</p></div>${catPills('home')}</div>
-      <div class="masonry">${cards.join('')}</div></section>
+      ${feed('home', latest, p => p.cta ? ctaCard() : reviewCard(p.it, p.r))}</section>
   </div>`;
 }
 /* what a signed-in student sees at the top of Home instead of the cover */
@@ -939,14 +1132,14 @@ function welcomeBlock() {
   const pool = state.items.filter(it => !done(it)).sort((a, b) => count(b) - count(a)), next = [], seen = {};
   for (const it of pool) { if (next.length < 4 && !seen[it.cat]) { next.push(it); seen[it.cat] = 1; } }
   for (const it of pool) { if (next.length >= 4) break; if (!next.includes(it)) next.push(it); }
-  const semLabel = SEM.replace('-S', ' Semester ');
+  const semLabel = SEM.replace('-S', ' Semester '), sugWaiting = state.suggestions.filter(x => x.status === 'WAITING').length;
   const line = admin
-    ? `<b>${state.flagged.length}</b> ${state.flagged.length === 1 ? 'review is' : 'reviews are'} waiting on the moderation desk.`
+    ? `<b>${state.flagged.length}</b> ${state.flagged.length === 1 ? 'review' : 'reviews'} and <b>${sugWaiting}</b> ${sugWaiting === 1 ? 'suggestion' : 'suggestions'} waiting on the moderation desk.`
     : `You've rated <b>${mine.length}</b> ${mine.length === 1 ? 'thing' : 'things'} · <b>${helped}</b> ${helped === 1 ? 'person' : 'people'} found your reviews helpful.`;
   return `<section class="wall hi"><span class="label">${esc(semLabel)}</span>
       <h1>Welcome back, ${esc(first)}.</h1>
       <p class="sub">${line}</p>
-      <div class="actions"><a class="btn" href="#pick">Rate something</a>${admin ? `<a class="btn lav" href="#admin">Moderation · ${state.flagged.length} to check</a>` : `<a class="btn lav" href="#me">Your reviews (${mine.length})</a>`}<a class="btn line" href="#cat-course">Browse courses</a></div>
+      <div class="actions"><a class="btn" href="#pick">Rate something</a>${admin ? `<a class="btn lav" href="#admin">Moderation · ${state.flagged.length + sugWaiting} to check</a>` : `<a class="btn lav" href="#me">Your reviews (${mine.length})</a>`}<a class="btn line" href="#cat-course">Browse courses</a></div>
       ${next.length && !admin ? `<div class="next"><h3>Rate these next</h3><p>Popular with other students, and you haven't rated them yet.</p>
         <div class="minis">${next.map(it => `<a class="mini k-${it.cat}" href="#write-${it.id}"><span class="c">${esc(CATS[it.cat].one)}</span><b>${esc(nameOf(it))}</b><span class="m">${count(it) ? f1(overall(it)) + ' ★ · ' : ''}${count(it)} ratings</span><span class="go">Rate →</span></a>`).join('')}</div></div>` : ''}
     </section>`;
@@ -1074,14 +1267,19 @@ function pageCat(cat) {
   if (flt) its = its.filter(flt[1]);
   its.sort((a, b) => overall(b) - overall(a));
   const where = cat === 'course' && state.fac ? (state.dept || facName(state.fac)) : c.label;
-  const latest = allReviews().filter(p => p.it.cat === cat).sort((a, b) => Date.parse(b.r.date) - Date.parse(a.r.date)).slice(0, 9);
+  const latest = allReviews().filter(p => p.it.cat === cat).sort((a, b) => Date.parse(b.r.date) - Date.parse(a.r.date));
+  const filtered = state.filter || state.cq || state.year || (cat === 'course' && state.dept);
+  const none = cat === 'course' && state.cq
+    ? emptyState('search', `No course matches “${esc(state.cq)}”.`, 'If it is a real UM course, suggest it and a moderator will add it.', `<button class="btn" type="button" data-suggest="${esc(state.cq)}" data-scat="course">Suggest “${esc(state.cq)}”</button><button class="btn line" type="button" data-clear>Clear filters</button>`)
+    : filtered ? emptyState('filter', `Nothing in ${esc(where)} matches those filters.`, 'Try fewer filters, or look in another faculty.', '<button class="btn line" type="button" data-clear>Clear filters</button>')
+    : emptyState('card', `No listings in ${esc(where)} yet.`, `Know one that should be here? Suggest it and a moderator will add it.`, `<button class="btn" type="button" data-suggest="" data-scat="${cat}">Suggest a ${esc(c.one.toLowerCase())}</button>`);
   return `<div class="stack k-${cat}">
     <header class="shead"><h1>${c.label}</h1><p>${c.tag} <span style="color:var(--ink)">${all.length} listed · ${all.reduce((a, i) => a + count(i), 0)} ratings.</span></p>
       ${c.anon ? `<p class="anon">Every party review is anonymous. One review per party per semester, and AI holds back insults and personal attacks.</p>` : ''}</header>
     ${sub}
     <section><div class="head"><h2>Top rated${cat === 'course' && state.fac ? ' in ' + esc(where) : ''}</h2><div class="pills" aria-label="Filters">${c.filters.map(f => `<button class="pill" data-f="${esc(f[0])}" aria-pressed="${state.filter === f[0]}">${esc(f[0])}</button>`).join('')}</div></div>
-      ${its.length ? `<div class="tiles">${its.map(tile).join('')}</div>` : `<div class="empty"><p>${state.filter || state.cq || state.year ? `Nothing in ${esc(where)} matches those filters.` : `No ratings in ${esc(where)} yet.`}</p><button class="btn line sm" data-clear>Clear filters</button></div>`}</section>
-    <section><div class="head"><h2>Latest in ${c.label.toLowerCase()}</h2></div><div class="masonry">${latest.map(p => reviewCard(p.it, p.r)).join('')}</div></section>
+      ${its.length ? `<div class="tiles">${its.map(tile).join('')}</div>` : none}</section>
+    <section><div class="head"><h2>Latest in ${c.label.toLowerCase()}</h2></div>${feed('cat-' + cat, latest, p => reviewCard(p.it, p.r))}</section>
   </div>`;
 }
 function bindCat() {
@@ -1090,7 +1288,7 @@ function bindCat() {
   document.querySelectorAll('[data-dept]').forEach(b => b.onclick = () => { state.dept = b.dataset.dept || null; render(true); });
   document.querySelectorAll('[data-year]').forEach(b => b.onclick = () => { state.year = +b.dataset.year; render(true); });
   const mf = document.querySelector('[data-morefac]'); if (mf) mf.onclick = () => { state.showAllFac = !state.showAllFac; render(true); };
-  const cl = document.querySelector('[data-clear]'); if (cl) cl.onclick = () => { state.filter = null; state.dept = null; state.year = 0; state.cq = ''; render(true); };
+  document.querySelectorAll('[data-clear]').forEach(cl => cl.onclick = () => { state.filter = null; state.dept = null; state.year = 0; state.cq = ''; render(true); });
   const cq = document.getElementById('cq');
   if (cq) cq.oninput = () => { state.cq = cq.value; render(true); const n = document.getElementById('cq'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); };
 }
@@ -1113,7 +1311,7 @@ function pageItem(id) {
   const src = photoSrc(it.photo);
   return `<div class="stack k-${it.cat}">
     <section class="ihead">
-      <div class="pic">${src ? `<img src="${src}" alt="${esc(photoAlt(it.photo, titleOf(it)))}" data-fid="${it.id}" onerror="imgFail(this)">` : visual(it)}</div>
+      <div class="pic">${src ? photoTag(it.photo, photoAlt(it.photo, titleOf(it)), `data-fid="${it.id}"`) : visual(it)}</div>
       <div class="t"><div class="pills">${back}</div>
         <span class="label">${it.cat === 'course' ? esc(it.code) + ' · Year ' + yearOf(it) + ' · ' + it.credits + ' credits' + (it.dept === 'ALL' ? ' · Core for all ' + esc(it.fac) + ' departments' : '') : c.one}</span>
         <h1>${esc(titleOf(it))}</h1>
@@ -1130,7 +1328,8 @@ function pageItem(id) {
         <div class="inner"><div class="good"><h4>Students like</h4><ul>${it.summary.pros.map(p => `<li>${esc(p)}</li>`).join('')}</ul></div><div class="bad"><h4>Watch out for</h4><ul>${it.summary.cons.map(p => `<li>${esc(p)}</li>`).join('')}</ul></div>
         <p class="src">Summarised by AI from every rating and comment. It updates when new reviews come in.</p></div></section>` : ''}
     <div class="igrid"><section><div class="head"><h2>Reviews</h2><div class="pills" role="group" aria-label="Sort reviews"><button class="pill" data-sort="helpful" aria-pressed="${state.sort === 'helpful'}">Most helpful</button><button class="pill" data-sort="new" aria-pressed="${state.sort === 'new'}">Newest</button></div></div>
-        ${sorted.length ? `<div class="masonry two">${sorted.map(r => reviewCard(it, r, { full: true })).join('')}</div>` : '<div class="empty"><p>No reviews yet. Be the first.</p></div>'}</section>
+        ${sorted.length ? feed('item-' + it.id + '-' + state.sort, sorted, r => reviewCard(it, r, { full: true }), { two: true })
+          : emptyState('bubble', 'No one has rated this yet.', `Your review will be the first one students see about ${esc(titleOf(it))}.`, `<a class="btn" href="#write-${it.id}">Write the first review</a>`)}</section>
       <aside class="side"><section class="panel"><h3>By criterion</h3>${crit}${it.cat === 'course' ? '<p class="note-small" style="margin-top:10px">Difficulty and workload describe the course. They do not count toward the score.</p>' : ''}</section>
         ${it.trend && it.trend.length ? `<section class="panel"><h3>Score by semester</h3><div class="trend">${it.trend.map((t, i, a) => `<div class="${i === a.length - 1 ? 'now' : ''}"><b>${f1(t[1])}</b><span style="height:${t[1] / 5 * 100}%"></span>${t[0]}</div>`).join('')}</div></section>` : ''}</aside></div>
   </div>`;
@@ -1151,13 +1350,16 @@ function pageSearch() {
       ${!t ? `<div class="pills">${['WIX1002', 'KK12', 'nasi lemak', 'Library', 'Party B', 'sockets'].map(w => `<button class="pill" data-q="${w}">${w}</button>`).join('')}</div>` : ''}</header>
     ${t && hidden ? `<p class="alert"><b>${hidden} party ${hidden === 1 ? 'result is' : 'results are'} hidden.</b> Party ratings are for UM students. <a class="link" href="#login" data-after="search">Sign in</a> to see them.</p>` : ''}
     ${t ? `${places.length ? `<section><div class="head"><h2>Places and courses</h2><span class="muted">${places.length} found</span></div><div class="tiles">${places.map(p => tile(p)).join('')}</div></section>` : ''}
-      ${!revs.length && hidden ? '' : `<section><div class="head"><h2>Reviews</h2><span class="muted">${revs.length} found</span></div>${revs.length ? `<div class="masonry">${revs.map(p => reviewCard(p.it, p.r)).join('')}</div>` : `<div class="empty"><p>Nothing mentions “${esc(state.q)}” yet.</p></div>`}</section>`}` : ''}</div>`;
+      ${revs.length ? `<section><div class="head"><h2>Reviews</h2><span class="muted">${revs.length} found</span></div>${feed('search-' + t, revs, p => reviewCard(p.it, p.r))}</section>` : ''}
+      ${!allPlaces.length && revs.length ? `<div class="suggestbar">${ICON.search}<span>Looking for a course or place called “${esc(state.q)}”? It is not listed yet.</span><button class="btn line sm" type="button" data-suggest="${esc(state.q)}">Suggest it</button></div>` : ''}
+      ${!allPlaces.length && !allRevs.length ? emptyState('search', `“${esc(state.q)}” is not on UM-Rate yet.`, 'Tell the moderators and they will add it, so you can be the first to rate it.', `<button class="btn" type="button" data-suggest="${esc(state.q)}">Suggest “${esc(state.q)}”</button><button class="textbtn" type="button" data-qclear>Clear search</button>`) : ''}` : ''}</div>`;
 }
 function bindSearch() {
   bindLocked();
   const q = document.getElementById('q');
   q.oninput = () => { state.q = q.value.trim(); render(true); const n = document.getElementById('q'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); };
   document.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { state.q = b.dataset.q; render(true); });
+  const qc = document.querySelector('[data-qclear]'); if (qc) qc.onclick = () => { state.q = ''; render(true); document.getElementById('q').focus(); };
 }
 
 /* ---------- write a review ---------- */
@@ -1243,11 +1445,13 @@ function bindWrite(id) {
 /* ---------- your reviews ---------- */
 function pageMe() {
   const mine = state.items.flatMap(it => it.reviews.filter(r => r.me).map(r => ({ it, r })));
-  const admin = state.user.role === 'admin';
+  const admin = state.user.role === 'admin', sug = state.suggestions.filter(x => x.by.includes(state.user.matric));
   return `<div class="stack"><header class="shead"><span class="label">Matric no. ${esc(state.user.matric)}</span><h1>Your reviews</h1>
       <p><b style="color:var(--ink)">${mine.length}</b> reviews · <b style="color:var(--ink)">${mine.reduce((a, p) => a + p.r.helpful, 0)}</b> people found them helpful</p>
       <div class="actions"><a class="btn sm" href="#pick">Rate something</a>${admin ? '<a class="btn line sm" href="#admin">Moderation desk</a>' : ''}</div></header>
-    <section>${mine.length ? `<div class="masonry two">${mine.map(({ it, r }) => reviewCard(it, r, { full: true, place: true, extra: `<span class="actions" data-row="${it.id}"><a class="btn line sm" href="#write-${it.id}">Edit</a><button class="btn danger sm" data-del="${it.id}">Delete</button></span>` })).join('')}</div>` : '<div class="empty"><p>You have not reviewed anything yet.</p><a class="btn" href="#pick">Write your first review</a></div>'}</section></div>`;
+    <section>${mine.length ? feed('me', mine, ({ it, r }) => reviewCard(it, r, { full: true, place: true, extra: `<span class="actions" data-row="${it.id}"><a class="btn line sm" href="#write-${it.id}">Edit</a><button class="btn danger sm" data-del="${it.id}">Delete</button></span>` }), { two: true })
+      : emptyState('card', 'Your reviews will show up here.', 'Rate a course, a cafe or a study spot, and you can come back here to edit or delete it any time.', '<a class="btn" href="#pick">Rate your first place</a>')}</section>
+    ${sug.length ? `<section><div class="head"><div><h2>Your suggestions</h2><p>Courses and places you asked the moderators to add.</p></div><button class="btn line sm" type="button" data-suggest="">Suggest another</button></div><div class="sglist">${sug.map(x => sugRow(x, false)).join('')}</div></section>` : ''}</div>`;
 }
 function bindMe() {
   document.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
@@ -1267,13 +1471,18 @@ function bindMe() {
 /* ---------- moderation ---------- */
 function pageAdmin() {
   if (state.user.role !== 'admin') return `<div class="alert bad"><b>No permission.</b> Only moderators can open this page.<span class="exc">UnauthorizedActionException</span></div>`;
+  const waiting = state.suggestions.filter(x => x.status === 'WAITING').sort((a, b) => b.by.length - a.by.length);
+  const from = state.addFrom && state.suggestions.find(x => x.id === state.addFrom);
   return `<div class="stack"><header class="shead"><span class="label">Semester ${SEM}</span><h1>Moderation desk</h1></header>
     <section><div class="head"><h2>To check</h2><span class="muted">${state.flagged.length} waiting</span></div>
-      ${state.flagged.length ? `<div class="masonry two">${state.flagged.map((f, i) => { const it = find(f.item); return reviewCard(it, { id: f.id, who: f.who || 'Student', s: f.s, text: f.text, photo: f.photo, date: f.date, sem: SEM, helpful: 0 }, { full: true, place: true, note: `<div class="alert warn" style="font-size:14px"><b>${f.live ? 'Reported by a student' : 'Flagged by AI'}:</b> ${esc(f.reason)}${f.live ? ' (still public)' : ''}</div>`, extra: `<span class="actions"><button class="btn line sm" data-ok="${i}">${f.live ? 'Keep' : 'Approve'}</button><button class="btn danger sm" data-rm="${i}">Delete</button></span>` }); }).join('')}</div>` : '<div class="empty"><p>Nothing waiting.</p></div>'}</section>
-    <section><div class="head"><h2>Listings</h2></div>
+      ${state.flagged.length ? `<div class="masonry two">${state.flagged.map((f, i) => { const it = find(f.item); return reviewCard(it, { id: f.id, who: f.who || 'Student', s: f.s, text: f.text, photo: f.photo, date: f.date, sem: SEM, helpful: 0 }, { full: true, place: true, note: `<div class="alert warn" style="font-size:14px"><b>${f.live ? 'Reported by a student' : 'Flagged by AI'}:</b> ${esc(f.reason)}${f.live ? ' (still public)' : ''}</div>`, extra: `<span class="actions"><button class="btn line sm" data-ok="${i}">${f.live ? 'Keep' : 'Approve'}</button><button class="btn danger sm" data-rm="${i}">Delete</button></span>` }); }).join('')}</div>` : emptyState('check', 'All clear.', 'Reviews flagged by AI or reported by students will wait here.')}</section>
+    <section><div class="head"><div><h2>Suggestions</h2><p>Listings students could not find. Most-asked first.</p></div><span class="muted">${waiting.length} waiting</span></div>
+      ${waiting.length ? `<div class="sglist">${waiting.map(x => sugRow(x, true)).join('')}</div>` : emptyState('check', 'No suggestions waiting.', 'When a student searches for something that is not listed, they can suggest it, and it shows up here.')}</section>
+    <section id="listings"><div class="head"><h2>Listings</h2></div>
+      ${from ? `<div class="alert" style="margin-bottom:18px"><b>Adding a student suggestion:</b> ${esc(from.name)}${from.details ? ' · ' + esc(from.details) : ''}. Check the name, then press Add listing. <button class="textbtn" type="button" data-sfromx>Cancel</button></div>` : ''}
       <form id="addform" novalidate style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;align-items:end;margin-bottom:22px">
-        <div class="field"><label for="acat">Section</label><select id="acat">${Object.entries(CATS).map(([k, c]) => `<option value="${k}">${c.one}</option>`).join('')}</select></div>
-        <div class="field" id="anamef"><label for="aname">Name</label><input id="aname" placeholder="KK5 Cafe"></div>
+        <div class="field"><label for="acat">Section</label><select id="acat">${Object.entries(CATS).map(([k, c]) => `<option value="${k}"${from && from.cat === k ? ' selected' : ''}>${c.one}</option>`).join('')}</select></div>
+        <div class="field" id="anamef"><label for="aname">Name</label><input id="aname" placeholder="KK5 Cafe" value="${from ? esc(from.name) : ''}"></div>
         <button class="btn" type="submit">Add listing</button></form>
       <div class="tbl"><table><thead><tr><th>ID</th><th>Name</th><th>Section</th><th>Ratings</th><th>Score</th></tr></thead><tbody>${state.items.map(it => `<tr><td>${it.id}</td><td>${esc(nameOf(it))}</td><td>${CATS[it.cat].one}</td><td>${count(it)}</td><td class="n">${count(it) ? f1(overall(it)) : '–'}</td></tr>`).join('')}</tbody></table></div></section></div>`;
 }
@@ -1288,8 +1497,24 @@ function bindAdmin() {
     const id = { course: 'C', cafe: 'F', spot: 'S', party: 'P' }[cat] + String(state.items.filter(i => i.cat === cat).length + 1).padStart(3, '0');
     const fresh = { id, cat, name, facts: [['Added', 'By a moderator']], crit: [0, 0, 0, 0], dist: [0, 0, 0, 0, 0], reviews: [], summary: null, priceMax: 99, trend: [] };
     if (cat === 'course') setupCourse(fresh, ['UNI', 'General studies', 3]);
-    state.items.push(fresh); render(true); toast('Listing added', `${name} (${id}) is now listed.`);
+    state.items.push(fresh);
+    const from = state.addFrom && state.suggestions.find(x => x.id === state.addFrom);
+    if (from) { from.status = 'ADDED'; from.item = id; state.addFrom = null; }
+    render(true); toast('Listing added', from ? `${name} (${id}) is listed. The ${from.by.length === 1 ? 'student who' : from.by.length + ' students who'} asked for it can see it now.` : `${name} (${id}) is now listed.`);
   };
+  /* R17 suggestions: Add fills the listing form; Not added asks for a reason */
+  document.querySelectorAll('[data-sadd]').forEach(b => b.onclick = () => { state.addFrom = b.dataset.sadd; state.rejecting = null; render(true); const f = document.getElementById('listings'); f.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' }); document.getElementById('aname').focus({ preventScroll: true }); });
+  document.querySelectorAll('[data-sno]').forEach(b => b.onclick = () => { state.rejecting = state.rejecting === b.dataset.sno ? null : b.dataset.sno; state.rejReason = null; render(true); });
+  document.querySelectorAll('[data-snr]').forEach(b => b.onclick = () => { state.rejReason = b.dataset.snr; render(true); });
+  const snc = document.querySelector('[data-sncancel]'); if (snc) snc.onclick = () => { state.rejecting = null; render(true); };
+  const sns = document.querySelector('[data-snsend]');
+  if (sns) sns.onclick = () => {
+    if (!state.rejReason) { toast('Pick a reason', 'The student sees why it was not added.', 'bad', 'InvalidSuggestionException'); return; }
+    const x = state.suggestions.find(x => x.id === sns.dataset.snsend); x.status = 'REJECTED'; x.reason = state.rejReason;
+    state.rejecting = null; state.rejReason = null; if (state.addFrom === x.id) state.addFrom = null;
+    render(true); toast('Marked as not added', `${x.name}: ${x.reason}.`);
+  };
+  const sfx = document.querySelector('[data-sfromx]'); if (sfx) sfx.onclick = () => { state.addFrom = null; render(true); };
 }
 
 /* ---------- login ---------- */
@@ -1318,15 +1543,16 @@ function bindLogin() {
 /* ---------- photo credits ---------- */
 function pageCredits() {
   return `<div class="stack"><header class="shead"><h1>Photo credits</h1><p>The main gate photo was taken by the UM-Rate team. The other sample photos come from Wikimedia Commons under free licences. Click one to see the original and its licence.</p></header>
-    <section class="credits"><div class="row"><img src="img/gate.webp" alt="The Universiti Malaya main gate" loading="lazy"><span><b>The Universiti Malaya main gate</b><small>by the UM-Rate team · used on the students-only page</small></span></div>${Object.entries(PHOTOS).map(([k, p]) => `<a class="row" href="${p.url}" target="_blank" rel="noopener"><img src="img/${k}.jpg" alt="${esc(p.alt)}" loading="lazy"><span><b>${esc(p.alt)}</b><small>by ${esc(p.by)} · ${esc(p.lic)} · Wikimedia Commons</small></span></a>`).join('')}</section></div>`;
+    <section class="credits"><div class="row">${photoTag('gate', 'The Universiti Malaya main gate', 'loading="lazy"')}<span><b>The Universiti Malaya main gate</b><small>by the UM-Rate team · used on the students-only page</small></span></div>${Object.entries(PHOTOS).map(([k, p]) => `<a class="row" href="${p.url}" target="_blank" rel="noopener">${photoTag(k, p.alt, 'loading="lazy"')}<span><b>${esc(p.alt)}</b><small>by ${esc(p.by)} · ${esc(p.lic)} · Wikimedia Commons</small></span></a>`).join('')}</section></div>`;
 }
 function notFound() { return `<div class="alert bad"><b>Not found.</b> It may have been removed by a moderator. <a class="link" href="#home">Back home</a><span class="exc">ItemNotFoundException</span></div>`; }
 
 /* ---------- router ---------- */
 function render(keepScroll) {
   const route = (location.hash || '#home').slice(1);
-  const needLogin = route === 'me' || route === 'admin' || route === 'pick' || route.startsWith('write-');
-  if (needLogin && !state.user) { state.after = route; location.hash = 'login'; toast('Sign in first', 'You need to sign in to write or manage reviews.', 'warn', 'NotLoggedInException'); return; }
+  const needLogin = route === 'me' || route === 'admin' || route === 'pick' || route === 'suggest' || route.startsWith('write-');
+  if (needLogin && !state.user) { state.after = route; location.hash = 'login'; toast('Sign in first', route === 'suggest' ? 'Sign in to suggest a listing, so moderators know it comes from a UM student.' : 'You need to sign in to write or manage reviews.', 'warn', 'NotLoggedInException'); return; }
+  feeds = {};
   let html, bind = null;
   if (route === 'login') { html = pageLogin(); bind = bindLogin; }
   else if (route === 'search') { html = pageSearch(); bind = bindSearch; }
@@ -1334,13 +1560,17 @@ function render(keepScroll) {
   else if (route.startsWith('cat-') && CATS[route.slice(4)]) { if (locked(route.slice(4))) { html = lockedPage(route); bind = bindLocked; } else { html = pageCat(route.slice(4)); bind = bindCat; } }
   else if (route.startsWith('item-')) { const li = find(route.slice(5)); if (li && locked(li.cat)) { html = lockedPage(route); bind = bindLocked; } else { html = pageItem(route.slice(5)); bind = bindItem; } }
   else if (route === 'pick') { html = pagePick(); bind = bindPick; }
+  else if (route === 'suggest') { html = pageSuggest(); bind = bindSuggest; }
   else if (route.startsWith('write-')) { html = pageWrite(route.slice(6)); bind = () => find(route.slice(6)) && bindWrite(route.slice(6)); }
   else if (route === 'me') { html = pageMe(); bind = bindMe; }
   else if (route === 'admin') { html = pageAdmin(); bind = bindAdmin; }
   else { html = pageHome(); bind = bindHome; }
   renderChrome(route);
-  const y = window.scrollY;
-  document.getElementById('app').innerHTML = html;
+  const y = window.scrollY, app = document.getElementById('app');
+  renderedAt = performance.now();
+  app.innerHTML = html;
+  lqSettle(app);
+  watchFeeds(app);
   if (bind) bind();
   window.scrollTo(0, keepScroll ? y : 0);
 }
@@ -1348,6 +1578,9 @@ let lastCat = null;
 window.addEventListener('hashchange', () => {
   const h = location.hash.slice(1);
   if (!h.startsWith('write-')) state.draft = null;
+  if (h !== 'suggest' && h !== 'login') state.sdraft = null;
+  if (h !== 'admin') { state.addFrom = null; state.rejecting = null; }
+  state.pages = {};
   if (h.startsWith('cat-') && h !== lastCat) { state.filter = null; lastCat = h; }
   if (h.startsWith('item-')) { if (!state.keepSort) state.sort = 'helpful'; state.keepSort = false; bindItem.typed = null; }
   state.reporting = null;
