@@ -22,34 +22,51 @@ public class StudentParty extends RateableItem {
         return description;
     }
 
-    @Override
     public String getCategory() {
         return "PARTY";
     }
 
-    @Override
     public String[] getCriteria() {
-        return new String[] { "Promises kept", "Transparency", "Activities", "Responsiveness" };
+        return new String[]{"Promises kept", "Transparency", "Activities", "Responsiveness"};
     }
 
-    /** R5: same as the parent, but only reviews from currentSemester count. */
-    @Override
+    /**
+     * R5: same as the parent, but only reviews from currentSemester count.
+     */
     public void checkCanRate(String matricNo, Review[] reviews, int reviewCount, String currentSemester)
             throws DuplicateRatingException {
-        // TODO Member A: throw DuplicateRatingException only if this student reviewed this party in currentSemester
-        throw new UnsupportedOperationException("TODO StudentParty.checkCanRate");
+        // A student may review this party again in a different semester.
+        for (int i = 0; i < reviewCount; i++) {
+            Review review = reviews[i];
+            if (review != null
+                    && id.equals(review.getItemId())
+                    && matricNo.equalsIgnoreCase(review.getMatricNo())
+                    && currentSemester.equals(review.getSemester())) {
+                throw new DuplicateRatingException();
+            }
+        }
     }
 
-    /** R6: never show who wrote a party review. The matric no. is still stored, to stop duplicates. */
-    @Override
+    /**
+     * R6: never show who wrote a party review. The matric no. is still stored, to stop duplicates.
+     */
     public String getReviewerDisplayName(String studentName) {
-        // TODO Member A
-        throw new UnsupportedOperationException("TODO StudentParty.getReviewerDisplayName");
+        // Party reviews never reveal the reviewer's real name.
+        return "Anonymous";
     }
 
-    @Override
     public String toFileLine() {
-        // TODO Member A: PARTY|id|name|description
-        throw new UnsupportedOperationException("TODO StudentParty.toFileLine");
+        // Replace characters that would break the TXT record format.
+        String safeName = safeField(name);
+        String safeDescription = safeField(description);
+        return "PARTY|" + id + "|" + safeName + "|" + safeDescription;
+    }
+
+    private static String safeField(String value) {
+        // Replace file separators and line breaks so one item stays on one line.
+        if (value == null) {
+            return "";
+        }
+        return value.replace('|', '/').replace('\n', ' ').replace('\r', ' ');
     }
 }

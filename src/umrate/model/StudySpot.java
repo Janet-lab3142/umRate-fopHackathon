@@ -23,19 +23,25 @@ public class StudySpot extends RateableItem {
         return location;
     }
 
-    @Override
     public String getCategory() {
         return "STUDYSPOT";
     }
 
-    @Override
     public String[] getCriteria() {
         return new String[] { "Quietness", "Seats", "Sockets", "WiFi" };
     }
 
-    @Override
     public String toFileLine() {
-        // TODO Member A: STUDYSPOT|id|name|description|location
-        throw new UnsupportedOperationException("TODO StudySpot.toFileLine");
+        // Save the study spot fields in the order expected by FileHandler.
+        return "STUDYSPOT|" + id + "|" + safeField(name) + "|"
+                + safeField(description) + "|" + safeField(location);
+    }
+
+    private static String safeField(String value) {
+        // Replace file separators and line breaks so one item stays on one line.
+        if (value == null) {
+            return "";
+        }
+        return value.replace('|', '/').replace('\n', ' ').replace('\r', ' ');
     }
 }

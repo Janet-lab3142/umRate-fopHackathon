@@ -7,14 +7,11 @@ public class Student extends User {
         super(matricNo, name, passwordHash);
     }
 
-    @Override
     public String getRole() {
         return "STUDENT";
     }
 
-    @Override
     public boolean canManage() {
-        // TODO Member A
-        throw new UnsupportedOperationException("TODO Student.canManage");
+        return false; //student cannot perform moderator actions.
     }
 }

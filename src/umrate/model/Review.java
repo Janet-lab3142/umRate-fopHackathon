@@ -27,8 +27,30 @@ public class Review {
     /** R3: throws if any score is not a whole number 1-5, or there are not exactly 4. */
     public Review(String id, String itemId, String matricNo, String semester, int[] scores,
                   String status, String date, String photoFile, String comment) throws InvalidRatingException {
-        // TODO Member A: check scores first (length 4, each 1-5), then assign every field
-        throw new UnsupportedOperationException("TODO Review constructor");
+        // Validate the score array before assigning any fields.
+        if (scores == null || scores.length != 4) {
+            throw new InvalidRatingException();
+        }
+        for (int score : scores) {
+            if (score < 1 || score > 5) {
+                throw new InvalidRatingException();
+            }
+        }
+
+        // Store a copy so callers cannot change this review's scores through their array.
+        this.scores = new int[4];
+        for (int i = 0; i < 4; i++) {
+            this.scores[i] = scores[i];
+        }
+
+        this.id = id;
+        this.itemId = itemId;
+        this.matricNo = matricNo;
+        this.semester = semester;
+        this.status = status;
+        this.date = date;
+        this.photoFile = photoFile == null ? "" : photoFile;
+        this.comment = comment == null ? "" : comment;
     }
 
     public String getId() {
@@ -73,13 +95,46 @@ public class Review {
 
     /** Used when a student edits their review. Same R3 check as the constructor. */
     public void update(int[] newScores, String newComment) throws InvalidRatingException {
-        // TODO Member A
-        throw new UnsupportedOperationException("TODO Review.update");
+        // Validate all scores before changing the existing review.
+        if (newScores == null || newScores.length != 4) {
+            throw new InvalidRatingException();
+        }
+        for (int score : newScores) {
+            if (score < 1 || score > 5) {
+                throw new InvalidRatingException();
+            }
+        }
+
+        // Store a copy of the new scores and replace the comment.
+        this.scores = new int[4];
+        for (int i = 0; i < 4; i++) {
+            this.scores[i] = newScores[i];
+        }
+        this.comment = newComment == null ? "" : newComment;
     }
 
     /** | and line breaks in the comment become / and a space before saving (spec section 8). */
     public String toFileLine() {
-        // TODO Member A
-        throw new UnsupportedOperationException("TODO Review.toFileLine");
+        // Keep the comment as the last field and prevent it from creating extra records.
+        return safeField(id) + "|"
+                + safeField(itemId) + "|"
+                + safeField(matricNo) + "|"
+                + safeField(semester) + "|"
+                + scores[0] + "|"
+                + scores[1] + "|"
+                + scores[2] + "|"
+                + scores[3] + "|"
+                + safeField(status) + "|"
+                + safeField(date) + "|"
+                + safeField(photoFile) + "|"
+                + safeField(comment);
+    }
+
+    private static String safeField(String value) {
+        // Replace file separators and line breaks so one review stays on one line.
+        if (value == null) {
+            return "";
+        }
+        return value.replace('|', '/').replace('\n', ' ').replace('\r', ' ');
     }
 }

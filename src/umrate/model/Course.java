@@ -19,7 +19,9 @@ public class Course extends RateableItem {
     private int departmentCount = 0;                              // {"ALL"} for a faculty-wide core course
     private int credits;
 
-    /** departmentField is the raw items.txt field: "ALL", one department, or several joined by ";". */
+    /**
+     * departmentField is the raw items.txt field: "ALL", one department, or several joined by ";".
+     */
     public Course(String id, String code, String name, String faculty, String departmentField, int credits) {
         super(id, name);
         this.code = code;
@@ -28,10 +30,33 @@ public class Course extends RateableItem {
         setDepartments(departmentField);
     }
 
-    /** Split departmentField on ";" into the departments array (trim each, skip empty parts, at most MAX_DEPARTMENTS). */
+    /**
+     * Split departmentField on ";" into the departments array (trim each, skip empty parts, at most MAX_DEPARTMENTS).
+     */
     private void setDepartments(String departmentField) {
-        // TODO Member A
-        throw new UnsupportedOperationException("TODO setDepartments");
+        // Clear previous values before parsing the department field.
+        departmentCount = 0;
+        if (departmentField == null || departmentField.trim().isEmpty()) {
+            return;
+        }
+
+        // Split departments on semicolons without using a collection.
+        int start = 0;
+        while (start <= departmentField.length() && departmentCount < MAX_DEPARTMENTS) {
+            int separator = departmentField.indexOf(';', start);
+            int end = separator < 0 ? departmentField.length() : separator;
+            String department = departmentField.substring(start, end).trim();
+
+            if (!department.isEmpty()) {
+                departments[departmentCount] = department;
+                departmentCount++;
+            }
+
+            if (separator < 0) {
+                break;
+            }
+            start = separator + 1;
+        }
     }
 
     public String getCode() {
@@ -46,49 +71,108 @@ public class Course extends RateableItem {
         return departmentCount == 1 && ALL_DEPARTMENTS.equals(departments[0]);
     }
 
-    /** Used by the department filter: true when this course is ALL, or the department is in the array. */
+    /**
+     * Used by the department filter: true when this course is ALL, or the department is in the array.
+     */
     public boolean isForDepartment(String department) {
-        // TODO Member A
-        throw new UnsupportedOperationException("TODO isForDepartment");
+        // A course marked ALL is available to every department.
+        if (isForAllDepartments()) {
+            return true;
+        }
+        if (department == null) {
+            return false;
+        }
+
+        // Otherwise, check whether the department appears in this course's list.
+        for (int i = 0; i < departmentCount; i++) {
+            if (departments[i].equalsIgnoreCase(department.trim())) {
+                return true;
+            }
+        }
+        return false;
     }
 
-    /** Exact-length copy for the API, e.g. {"ALL"} or {"Software Engineering", "Artificial Intelligence"}. */
+    /**
+     * Exact-length copy for the API, e.g. {"ALL"} or {"Software Engineering", "Artificial Intelligence"}.
+     */
     public String[] getDepartments() {
-        // TODO Member A
-        throw new UnsupportedOperationException("TODO getDepartments");
+        // Return only the populated entries, not the full-capacity array.
+        String[] result = new String[departmentCount];
+        for (int i = 0; i < departmentCount; i++) {
+            result[i] = departments[i];
+        }
+        return result;
     }
 
     public int getCredits() {
         return credits;
     }
 
-    /** Year 1-4, read from the first digit in the code (WIX1002 = Year 1). Check this rule with real codes. */
+    /**
+     * Year 1-4, read from the first digit in the code (WIX1002 = Year 1). Check this rule with real codes.
+     */
     public int getYear() {
-        // TODO Member A: find the first digit in code and return it as an int (0 if there is none)
-        throw new UnsupportedOperationException("TODO getYear");
+        // The first digit in the course code represents its year.
+        if (code == null) {
+            return 0;
+        }
+
+        for (int i = 0; i < code.length(); i++) {
+            char ch = code.charAt(i);
+            if (ch >= '0' && ch <= '9') {
+                return ch - '0';
+            }
+        }
+        return 0;
     }
 
-    @Override
     public String getCategory() {
         return "COURSE";
     }
 
-    /** Difficulty and Workload are word scales (Very easy .. Very hard), not "better or worse". */
-    @Override
+    /**
+     * Difficulty and Workload are word scales (Very easy .. Very hard), not "better or worse".
+     */
     public String[] getCriteria() {
-        return new String[] { "Difficulty", "Workload", "Usefulness", "Teaching materials" };
+        return new String[]{"Difficulty", "Workload", "Usefulness", "Teaching materials"};
     }
 
-    /** Only Usefulness (index 2) and Teaching materials (index 3) count toward the score. */
-    @Override
+    /**
+     * Only Usefulness (index 2) and Teaching materials (index 3) count toward the score.
+     */
     public double calculateOverallScore(int[] scores) {
-        // TODO Member A: return the average of scores[2] and scores[3]
-        throw new UnsupportedOperationException("TODO Course.calculateOverallScore");
+        // Course overall scores use only Usefulness and Teaching materials.
+        if (scores == null || scores.length < 4) {
+            return 0.0;
+        }
+        return (scores[2] + scores[3]) / 2.0;
     }
 
-    @Override
     public String toFileLine() {
-        // TODO Member A: COURSE|id|code|name|faculty|departments|credits  (departments joined with ";", or ALL)
-        throw new UnsupportedOperationException("TODO Course.toFileLine");
+        // Join the department names using the TXT format separator.
+        String departmentField = "";
+        for (int i = 0; i < departmentCount; i++) {
+            if (i > 0) {
+                departmentField += ";";
+            }
+            departmentField += departments[i];
+        }
+
+        // Replace characters that would break the one-record-per-line format.
+        String safeCode = safeField(code);
+        String safeName = safeField(name);
+        String safeFaculty = safeField(faculty);
+        String safeDepartments = safeField(departmentField);
+
+        return "COURSE|" + id + "|" + safeCode + "|" + safeName + "|"
+                + safeFaculty + "|" + safeDepartments + "|" + credits;
+    }
+
+    private static String safeField(String value) {
+        // Replace file separators and line breaks so one item stays on one line.
+        if (value == null) {
+            return "";
+        }
+        return value.replace('|', '/').replace('\n', ' ').replace('\r', ' ');
     }
 }

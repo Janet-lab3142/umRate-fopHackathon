@@ -42,8 +42,12 @@ public abstract class RateableItem {
      * Course overrides this (only Usefulness and Teaching materials count).
      */
     public double calculateOverallScore(int[] scores) {
-        // TODO Member A: return the average of scores[0..3]
-        throw new UnsupportedOperationException("TODO calculateOverallScore");
+
+        if (scores == null || scores.length < 4){
+            return 0.0; //return 0 when the score array does not contain four criteria
+        }
+        // The default score is the average of all four criteria.
+        return (scores[0] + scores[1] + scores[2] + scores[3]) / 4.0;
     }
 
     /**
@@ -53,14 +57,20 @@ public abstract class RateableItem {
      */
     public void checkCanRate(String matricNo, Review[] reviews, int reviewCount, String currentSemester)
             throws DuplicateRatingException {
-        // TODO Member A: loop over reviews; if one has this item's id AND this matricNo, throw DuplicateRatingException
-        throw new UnsupportedOperationException("TODO checkCanRate");
+        // Check each loaded review for the same item and student.
+        for (int i = 0; i < reviewCount; i++) {
+            Review review = reviews[i];
+            if (review != null
+                    && id.equals(review.getItemId())
+                    && matricNo.equalsIgnoreCase(review.getMatricNo())) {
+                throw new DuplicateRatingException();
+            }
+        }
     }
 
     /** Name shown next to a review. StudentParty overrides this to return "Anonymous" (R6). */
     public String getReviewerDisplayName(String studentName) {
-        // TODO Member A: return the student's real name
-        throw new UnsupportedOperationException("TODO getReviewerDisplayName");
+        return studentName; //regular items show the reviewer's real name.
     }
 
     /**

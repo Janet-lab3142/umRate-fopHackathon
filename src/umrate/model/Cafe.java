@@ -23,19 +23,26 @@ public class Cafe extends RateableItem {
         return location;
     }
 
-    @Override
     public String getCategory() {
         return "CAFE";
     }
 
-    @Override
     public String[] getCriteria() {
         return new String[] { "Taste", "Price", "Hygiene", "Environment" };
     }
 
-    @Override
+
     public String toFileLine() {
-        // TODO Member A: CAFE|id|name|description|location
-        throw new UnsupportedOperationException("TODO Cafe.toFileLine");
+        // Save the cafe fields in the order expected by FileHandler.
+        return "CAFE|" + id + "|" + safeField(name) + "|"
+                + safeField(description) + "|" + safeField(location);
+    }
+
+    private static String safeField(String value) {
+        // Replace file separators and line breaks so one item stays on one line.
+        if (value == null) {
+            return "";
+        }
+        return value.replace('|', '/').replace('\n', ' ').replace('\r', ' ');
     }
 }

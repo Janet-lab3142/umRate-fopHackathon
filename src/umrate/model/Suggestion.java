@@ -35,35 +35,140 @@ public class Suggestion {
     /** Throws InvalidSuggestionException when category is empty or name is not MIN_NAME..MAX_NAME characters. */
     public Suggestion(String id, String category, String name, String details, String date, String firstMatric)
             throws InvalidSuggestionException {
-        // TODO Member A: check category + name, cut details to MAX_DETAILS, status = WAITING, add firstMatric as supporter
-        throw new UnsupportedOperationException("TODO Suggestion constructor");
+        // A suggestion needs a category and a name within the allowed length.
+        String cleanCategory = category == null ? "" : category.trim().toUpperCase();
+        String cleanName = normalizeSpaces(name);
+
+        if (cleanCategory.isEmpty()
+                || cleanName.length() < MIN_NAME
+                || cleanName.length() > MAX_NAME) {
+            throw new InvalidSuggestionException();
+        }
+
+        this.id = id;
+        this.category = cleanCategory;
+        this.name = cleanName;
+        this.date = date == null ? "" : date;
+        this.details = limitDetails(details);
+        this.status = WAITING;
+        this.itemId = "";
+        this.reason = "";
+
+        // The student who created the suggestion is its first supporter.
+        addSupporter(firstMatric);
     }
 
     /** Adds a student who asks for the same thing. Returns false when they are already in the list. */
     public boolean addSupporter(String matricNo) {
-        // TODO Member A: loop over supporters[0..supporterCount-1]; no java.util
-        throw new UnsupportedOperationException("TODO addSupporter");
+        // Reject empty matric numbers and duplicate supporters.
+        if (matricNo == null || matricNo.trim().isEmpty() || hasSupporter(matricNo)) {
+            return false;
+        }
+        if (supporterCount >= MAX_SUPPORTERS) {
+            return false;
+        }
+
+        supporters[supporterCount] = matricNo.trim();
+        supporterCount++;
+        return true;
     }
 
     public boolean hasSupporter(String matricNo) {
-        // TODO Member A
-        throw new UnsupportedOperationException("TODO hasSupporter");
+        // Search only the populated part of the supporters array.
+        if (matricNo == null) {
+            return false;
+        }
+
+        String target = matricNo.trim();
+        for (int i = 0; i < supporterCount; i++) {
+            if (supporters[i].equals(target)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public void markAdded(String newItemId) {
-        // TODO Member A: status = ADDED, itemId = newItemId
-        throw new UnsupportedOperationException("TODO markAdded");
+        // Link the suggestion to the newly created catalogue item.
+        status = ADDED;
+        itemId = newItemId == null ? "" : newItemId;
+        reason = "";
     }
 
     public void markRejected(String why) {
-        // TODO Member A: status = REJECTED, reason = why
-        throw new UnsupportedOperationException("TODO markRejected");
+        // Save the moderator's reason for rejecting the suggestion.
+        status = REJECTED;
+        reason = why == null ? "" : why.trim();
+        itemId = "";
     }
 
     /** One line for suggestions.txt, supporters joined with ";" and details last. */
     public String toFileLine() {
-        // TODO Member A
-        throw new UnsupportedOperationException("TODO toFileLine");
+        // Join supporters in the format expected by FileHandler.
+        String supporterField = "";
+        for (int i = 0; i < supporterCount; i++) {
+            if (i > 0) {
+                supporterField += ";";
+            }
+            supporterField += supporters[i];
+        }
+
+        // Keep details as the last field and write exactly one suggestion per line.
+        return safeField(id) + "|"
+                + safeField(category) + "|"
+                + safeField(name) + "|"
+                + safeField(status) + "|"
+                + safeField(date) + "|"
+                + safeField(itemId) + "|"
+                + safeField(reason) + "|"
+                + safeField(supporterField) + "|"
+                + safeField(details);
+    }
+
+    private static String normalizeSpaces(String value) {
+        // Trim the name and collapse repeated whitespace.
+        if (value == null) {
+            return "";
+        }
+
+        String trimmed = value.trim();
+        StringBuilder result = new StringBuilder(trimmed.length());
+        boolean previousWasSpace = false;
+
+        for (int i = 0; i < trimmed.length(); i++) {
+            char ch = trimmed.charAt(i);
+            if (Character.isWhitespace(ch)) {
+                if (!previousWasSpace) {
+                    result.append(' ');
+                }
+                previousWasSpace = true;
+            } else {
+                result.append(ch);
+                previousWasSpace = false;
+            }
+        }
+        return result.toString();
+    }
+
+    private static String limitDetails(String value) {
+        // Keep optional details within the maximum allowed length.
+        if (value == null) {
+            return "";
+        }
+
+        String trimmed = value.trim();
+        if (trimmed.length() > MAX_DETAILS) {
+            return trimmed.substring(0, MAX_DETAILS);
+        }
+        return trimmed;
+    }
+
+    private static String safeField(String value) {
+        // Replace file separators and line breaks so one suggestion stays on one line.
+        if (value == null) {
+            return "";
+        }
+        return value.replace('|', '/').replace('\n', ' ').replace('\r', ' ');
     }
 
     public String getId() {

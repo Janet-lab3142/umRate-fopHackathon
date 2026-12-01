@@ -36,7 +36,13 @@ public abstract class User {
 
     /** ROLE|matricNo|name|passwordHash */
     public String toFileLine() {
-        // TODO Member A
-        throw new UnsupportedOperationException("TODO User.toFileLine");
+        String safeName = name == null ? "" : name; // use empty string if the name is null
+
+        //replace special characters so they do not break the format
+        safeName = safeName.replace('|', '/') //separate words
+                .replace('\n', ' ') //line break change to space
+                .replace('\r', ' ');
+
+        return getRole() + "|" + matricNo + "|" + safeName + "|" + passwordHash; //user.txt format: ROLE|matricNo|name|passwordHash
     }
 }
