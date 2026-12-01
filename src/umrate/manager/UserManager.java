@@ -5,10 +5,15 @@ import umrate.exception.InvalidLoginException;
 import umrate.exception.InvalidMatricException;
 import umrate.exception.StorageFullException;
 import umrate.model.User;
+import umrate.model.Student;
+
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+
 
 /**
  * Keeps every user in a plain array + counter (no ArrayList).
- * Owner: Member B.
+ * Owner: Tiang.
  */
 public class UserManager {
 
@@ -18,43 +23,123 @@ public class UserManager {
     private int userCount = 0;
 
     /** Used by FileHandler when loading users.txt. Throws StorageFullException when the array is full. */
-    public void addLoaded(User user) throws StorageFullException {
-        // TODO Member B
-        throw new UnsupportedOperationException("TODO addLoaded");
+    public void addLoaded(User user)
+            throws StorageFullException {
+        if (user == null) {
+            return;
+        }
+        if (userCount >= MAX_USERS) {
+            throw new StorageFullException("User storage is full");
+        }
+
+        users[userCount] = user;
+        userCount++;
     }
 
     /**
-     * R2: matric no. = 1 letter + 7 digits, and not registered before.
+     * R2: matric no. = 8 digits, and not registered before.
      * New users are always Students; Admins are added by hand in users.txt.
      */
     public User register(String matricNo, String name, String password)
             throws InvalidMatricException, DuplicateUserException, StorageFullException {
-        // TODO Member B: validate format, check duplicates, hash the password, create a Student, add it
-        throw new UnsupportedOperationException("TODO register");
+        if (!isValidMatric(matricNo)) {
+            throw new InvalidMatricException();
+        }
+
+        if (findByMatric(matricNo) != null) {
+            throw new DuplicateUserException();
+        }
+
+        if (userCount >= MAX_USERS) {
+            throw new StorageFullException("User storage is full");
+        }
+
+        if (name == null || password == null) {
+            throw new IllegalArgumentException("Name and password are required");
+        }
+
+        User student = new Student(matricNo, name.trim(), hashPassword(password));
+
+        users[userCount] = student;
+        userCount++;
+        return student;
     }
 
     /** Returns the user, or throws InvalidLoginException for an unknown matric no. or wrong password. */
     public User login(String matricNo, String password) throws InvalidLoginException {
-        // TODO Member B: compare hashPassword(password) with the stored hash
-        throw new UnsupportedOperationException("TODO login");
+        if (matricNo == null || password == null) {
+            throw new InvalidLoginException();
+        }
+
+        User user = findByMatric(matricNo);
+        if (user == null) {
+            throw new InvalidLoginException();
+        }
+
+        String suppliedHash = hashPassword(password);
+        if (!suppliedHash.equals(user.getPasswordHash())) {
+            throw new InvalidLoginException();
+        }
+
+        return user;
     }
 
     /** Returns null when not found (callers decide which exception to throw). */
     public User findByMatric(String matricNo) {
-        // TODO Member B
-        throw new UnsupportedOperationException("TODO findByMatric");
+        if (matricNo == null) {
+            return null;
+        }
+
+        for (int i = 0; i < userCount; i++) {
+            if (users[i].getMatricNo().equals(matricNo)) {
+                return users[i];
+            }
+        }
+        return null;
     }
 
-    /** true for 1 letter + 7 digits, e.g. U2102345. Check each char yourself or use String.matches(). */
+    /** true for 8 digits, e.g. 22102345. Check each char yourself or use String.matches(). */
     public static boolean isValidMatric(String matricNo) {
-        // TODO Member B
-        throw new UnsupportedOperationException("TODO isValidMatric");
+        if (matricNo == null) {
+            return false;
+        }
+
+        String value = matricNo.trim();
+        if (value.length() != 8) {
+            return false;
+        }
+        for (int i = 0; i < matricNo.length(); i++) {
+            char ch = matricNo.charAt(i);
+            if (ch < '0' || ch > '9') {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** SHA-256 of the password as a hex string, using java.security.MessageDigest (not a Collection). */
     public static String hashPassword(String password) {
-        // TODO Member B
-        throw new UnsupportedOperationException("TODO hashPassword");
+        if (password == null) {
+            password = "";
+        }
+
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            byte[] bytes = digest.digest(password.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+
+            char[] hex = new char[bytes.length * 2];
+            final char[] digits = "0123456789abcdef".toCharArray();
+
+            for (int i = 0; i < bytes.length; i++) {
+                int value = bytes[i] & 0xff;
+                hex[i * 2] = digits[value >>> 4];
+                hex[i * 2 + 1] = digits[value & 0x0f];
+            }
+            return new String(hex);
+        } catch (NoSuchAlgorithmException e) {
+            // SHA-256 is required by every Java implementation.
+            throw new IllegalStateException("SHA-256 is unavailable", e);
+        }
     }
 
     public User[] getUsers() {

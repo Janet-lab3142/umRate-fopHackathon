@@ -259,7 +259,8 @@ public class ItemManager {
                         maxNumber = number;
                     }
 
-                } catch (NumberFormatException e) {
+                }
+                catch (NumberFormatException e) {
                 }
             }
         }
