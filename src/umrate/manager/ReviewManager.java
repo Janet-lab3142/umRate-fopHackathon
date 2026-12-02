@@ -190,9 +190,9 @@ public class ReviewManager {
         }
 
         Review review = reviews[index];
-        if (user == null || (!user.canManage()
-                && !review.getMatricNo().equalsIgnoreCase(user.getMatricNo()))) {
-            throw new UnauthorizedActionException("You may only edit your own review");
+        if (user == null || user.canManage()
+                || !review.getMatricNo().equals(user.getMatricNo())) {
+            throw new UnauthorizedActionException("Only the student who wrote this review may edit it");
         }
 
         if (comment == null) {
@@ -308,8 +308,24 @@ public class ReviewManager {
 
     /** Average of item.calculateOverallScore(...) over VISIBLE reviews; 0 when there are none. */
     public double overallAverage(RateableItem item) {
-        // TODO Member B
-        throw new UnsupportedOperationException("TODO overallAverage");
+        if (item == null) {
+            return 0.0;
+        }
+
+        double total = 0.0;
+        int count = 0;
+
+        // Include visible reviews only and use the item's category-specific scoring rule.
+        for (int i = 0; i < reviewCount; i++) {
+            Review review = reviews[i];
+            if (item.getId().equals(review.getItemId())
+                    && Review.VISIBLE.equals(review.getStatus())) {
+                total += item.calculateOverallScore(review.getScores());
+                count++;
+            }
+        }
+
+        return count == 0 ? 0.0 : total / count;
     }
 
     /** R11: how many reviews round to 5, 4, 3, 2, 1 stars: int[5], index 0 = 5 stars. */

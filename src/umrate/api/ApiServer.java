@@ -1,26 +1,43 @@
 package umrate.api;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.InetSocketAddress;
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.security.SecureRandom;
 
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 
 import umrate.ai.AIService;
+import umrate.exception.InvalidMatricException;
 import umrate.exception.NotLoggedInException;
 import umrate.exception.UMRateException;
+import umrate.exception.UnauthorizedActionException;
 import umrate.manager.ItemManager;
 import umrate.manager.ReviewManager;
 import umrate.manager.SuggestionManager;
 import umrate.manager.UserManager;
+import umrate.model.Cafe;
+import umrate.model.Course;
+import umrate.model.RateableItem;
+import umrate.model.Review;
 import umrate.model.Session;
+import umrate.model.StudentParty;
+import umrate.model.StudySpot;
+import umrate.model.Suggestion;
 import umrate.model.User;
 import umrate.storage.FileHandler;
 
 /**
- * The only bridge between the web frontend (web/) and Java (spec section 9).
- * JDK built-in HttpServer on http://localhost:8080. It also serves the files in web/.
- * Every request goes through handleApi(), which catches UMRateException in ONE place and
- * sends {"error": message} with e.getHttpStatus(). That is how every exception reaches the screen.
+ * Connects the web frontend to the Java backend and serves frontend files.
+ * API exceptions are converted into JSON responses in one place.
  * Owner: Member C.
  */
 public class ApiServer {
@@ -40,8 +57,14 @@ public class ApiServer {
     private Session[] sessions = new Session[MAX_SESSIONS];
     private int sessionCount = 0;
 
-    public ApiServer(UserManager users, ItemManager items, ReviewManager reviews, SuggestionManager suggestions,
-                     AIService ai, FileHandler files, String currentSemester) {
+    public ApiServer(
+            UserManager users,
+            ItemManager items,
+            ReviewManager reviews,
+            SuggestionManager suggestions,
+            AIService ai,
+            FileHandler files,
+            String currentSemester) {
         this.users = users;
         this.items = items;
         this.reviews = reviews;
@@ -52,82 +75,966 @@ public class ApiServer {
     }
 
     public void start() throws IOException {
-        // TODO Member C:
-        //   HttpServer server = HttpServer.create(new InetSocketAddress(PORT), 0);
-        //   server.createContext("/api/", this::handleApi);
-        //   server.createContext("/", this::handleStatic);
-        //   server.start();
-        throw new UnsupportedOperationException("TODO start");
+        // Create the HTTP server and register API and static-file handlers.
+        HttpServer server = HttpServer.create(new InetSocketAddress(PORT), 0);
+        server.createContext("/api/", this::handleApi);
+        server.createContext("/", this::handleStatic);
+        server.start();
+
+        System.out.println("UM-Rate server started at http://localhost:" + PORT);
     }
 
-    /**
-     * Routes by method + path. Wrap everything in try / catch (UMRateException e) -> send(ex, e.getHttpStatus(), JsonUtil.error(...)).
-     *
-     *   POST   /api/register                 matricNo, name, password    -> {ok}
-     *   POST   /api/login                    matricNo, password          -> {token, name, role}
-     *   POST   /api/logout                                               -> {ok}
-     *   GET    /api/items?category=CAFE&sort=rating                       -> [{id, name, avgScore, reviewCount}]
-     *   GET    /api/search?q=kk12                                         -> same as above
-     *   GET    /api/items/{id}                                            -> {id, name, category, criteria[4], criteriaAvg[4], avgScore, distribution[5], reviewCount}
-     *   GET    /api/items/{id}/reviews?page=1&size=8                      -> {reviews: [{id, reviewer, scores[4], comment, date, helpful}], total}
-     *   GET    /api/items/{id}/summary                                    -> {pros, cons, verdict} or {error}
-     *   POST   /api/reviews                  itemId, scores[4], comment (+ photo, R14)  -> {ok, status}
-     *   PUT    /api/reviews/{id}             scores[4], comment          -> {ok}
-     *   DELETE /api/reviews/{id}                                          -> {ok}
-     *   POST   /api/reviews/{id}/helpful                                  -> {ok, helpful}   (R13)
-     *   DELETE /api/reviews/{id}/helpful                                  -> {ok, helpful}   (R13)
-     *   POST   /api/reviews/{id}/report      reason                      -> {ok}             (R15)
-     *   GET    /api/me/reviews                                            -> own reviews
-     *   GET    /api/photos/{reviewId}                                     -> {photo}          (R14 only)
-     *   POST / PUT / DELETE /api/admin/items[/{id}]                       -> {ok}
-     *   GET    /api/admin/flagged                                         -> AI-flagged reviews + reported reviews
-     *   POST   /api/admin/flagged/{id}       action: approve | delete    -> {ok}   (for a reported review: approve = keep it)
-     *   GET    /api/reviews/latest?page=1&size=8                          -> {reviews: [...], total}   (home feed, newest first)
-     *   POST   /api/suggestions              category, name, details     -> {ok, id, supporters}  (R17, signed in only)
-     *   GET    /api/me/suggestions                                        -> [{id, category, name, status, itemId, reason, date}]
-     *   GET    /api/admin/suggestions                                     -> WAITING ones, most supporters first
-     *   POST   /api/admin/suggestions/{id}   action: added (itemId) | rejected (reason)   -> {ok}
-     *
-     * R16: for a PARTY item, the three GET item routes (list by category, one item, its reviews) call
-     * requireUser() first, so a guest gets NotLoggedInException (401). Search leaves parties out for guests.
-     *
-     * Paging: the frontend asks for 8 reviews at a time and loads the next page about one screen before the
-     * bottom. page starts at 1; reply with the slice plus total so the page knows when it has everything.
-     *
-     * After every change, save the matching file(s) with FileHandler.
-     */
     private void handleApi(HttpExchange ex) throws IOException {
-        // TODO Member C
-        throw new UnsupportedOperationException("TODO handleApi");
+        String method = ex.getRequestMethod().toUpperCase();
+        String path = ex.getRequestURI().getPath();
+
+        try {
+            if ("POST".equals(method) && "/api/register".equals(path)) {
+                String body = readBody(ex);
+                String matricNo = JsonUtil.getString(body, "matricNo");
+                String name = JsonUtil.getString(body, "name");
+                String password = JsonUtil.getString(body, "password");
+
+                users.register(matricNo, name, password);
+                files.saveUsers(users);
+
+                send(ex, 200, "{\"ok\":true}");
+                return;
+            }
+
+            if ("POST".equals(method) && "/api/login".equals(path)) {
+                String body = readBody(ex);
+                String matricNo = JsonUtil.getString(body, "matricNo");
+                String password = JsonUtil.getString(body, "password");
+
+                if (!UserManager.isValidMatric(matricNo)) {
+                    throw new InvalidMatricException();
+                }
+
+                User user = users.login(matricNo, password);
+                String token = createSession(user);
+
+                send(ex, 200, "{"
+                        + JsonUtil.field("token", token) + ","
+                        + JsonUtil.field("name", user.getName()) + ","
+                        + JsonUtil.field("role", user.getRole())
+                        + "}");
+                return;
+            }
+
+            if ("POST".equals(method) && "/api/logout".equals(path)) {
+                requireUser(ex);
+                removeSession(ex);
+                send(ex, 200, "{\"ok\":true}");
+                return;
+            }
+
+            if ("GET".equals(method) && "/api/items".equals(path)) {
+                User user = optionalUser(ex);
+                String category = categoryFromClient(queryParam(ex, "category"));
+                String sort = queryParam(ex, "sort");
+
+                RateableItem[] result;
+                if (category != null) {
+                    if ("PARTY".equals(category) && user == null) {
+                        throw new NotLoggedInException();
+                    }
+                    result = items.listByCategory(category);
+                } else {
+                    result = new RateableItem[items.getItemCount()];
+                    System.arraycopy(items.getItems(), 0, result, 0, result.length);
+
+                    // Guests must not see party listings.
+                    if (user == null) {
+                        result = withoutParties(result);
+                    }
+                }
+
+                if ("rating".equalsIgnoreCase(sort)) {
+                    items.sortByRating(result, reviews);
+                }
+
+                send(ex, 200, itemListJson(result));
+                return;
+            }
+
+            if ("GET".equals(method) && "/api/search".equals(path)) {
+                User user = optionalUser(ex);
+                String query = queryParam(ex, "q");
+                RateableItem[] result = items.search(query);
+
+                // Guests must not see party listings in search results.
+                if (user == null) {
+                    result = withoutParties(result);
+                }
+
+                send(ex, 200, itemListJson(result));
+                return;
+            }
+
+            if ("GET".equals(method) && "/api/reviews/latest".equals(path)) {
+                User user = optionalUser(ex);
+                int page = queryInt(ex, "page", 1);
+                int size = queryInt(ex, "size", 8);
+
+                if (page < 1 || size < 1) {
+                    throw new IllegalArgumentException(
+                            "Page and size must be positive");
+                }
+
+                RateableItem[] allItems = items.getItems();
+                int itemCount = items.getItemCount();
+                int total = 0;
+
+                for (int i = 0; i < itemCount; i++) {
+                    RateableItem item = allItems[i];
+                    if (user == null && "PARTY".equals(item.getCategory())) {
+                        continue;
+                    }
+                    total += reviews.reviewsForItem(item.getId(), true).length;
+                }
+
+                Review[] latest = new Review[total];
+                int index = 0;
+
+                for (int i = 0; i < itemCount; i++) {
+                    RateableItem item = allItems[i];
+                    if (user == null && "PARTY".equals(item.getCategory())) {
+                        continue;
+                    }
+
+                    Review[] itemReviews =
+                            reviews.reviewsForItem(item.getId(), true);
+
+                    for (Review review : itemReviews) {
+                        latest[index++] = review;
+                    }
+                }
+
+                // Sort reviews from newest to oldest by their date string.
+                for (int i = 0; i < latest.length - 1; i++) {
+                    for (int j = 0; j < latest.length - 1 - i; j++) {
+                        if (latest[j].getDate().compareTo(
+                                latest[j + 1].getDate()) < 0) {
+                            Review temp = latest[j];
+                            latest[j] = latest[j + 1];
+                            latest[j + 1] = temp;
+                        }
+                    }
+                }
+
+                send(ex, 200, pagedReviewsJson(latest, page, size));
+                return;
+            }
+
+            if ("GET".equals(method)
+                    && path.startsWith("/api/items/")
+                    && path.endsWith("/reviews")) {
+                String itemId = path.substring(
+                        "/api/items/".length(),
+                        path.length() - "/reviews".length());
+
+                RateableItem item = items.findById(itemId);
+                if ("PARTY".equals(item.getCategory())) {
+                    requireUser(ex);
+                }
+
+                int page = queryInt(ex, "page", 1);
+                int size = queryInt(ex, "size", 8);
+                if (page < 1 || size < 1) {
+                    throw new IllegalArgumentException(
+                            "Page and size must be positive");
+                }
+
+                Review[] itemReviews = reviews.reviewsForItem(itemId, true);
+                send(ex, 200, pagedReviewsJson(itemReviews, page, size));
+                return;
+            }
+
+            if ("GET".equals(method)
+                    && path.startsWith("/api/items/")
+                    && path.endsWith("/summary")) {
+                String itemId = path.substring(
+                        "/api/items/".length(),
+                        path.length() - "/summary".length());
+
+                RateableItem item = items.findById(itemId);
+                if ("PARTY".equals(item.getCategory())) {
+                    requireUser(ex);
+                }
+
+                Review[] itemReviews = reviews.reviewsForItem(itemId, true);
+                double[] averages = reviews.criteriaAverages(item);
+                String[] summary = ai.summarise(item, averages, itemReviews);
+
+                if (summary == null || summary.length < 3) {
+                    send(ex, 200, errorJson(
+                            "The AI summary is currently unavailable",
+                            "AISummaryUnavailableException"));
+                    return;
+                }
+
+                send(ex, 200, "{"
+                        + JsonUtil.field("pros", summary[0]) + ","
+                        + JsonUtil.field("cons", summary[1]) + ","
+                        + JsonUtil.field("verdict", summary[2])
+                        + "}");
+                return;
+            }
+
+            if ("GET".equals(method) && path.startsWith("/api/photos/")) {
+                String reviewId = path.substring("/api/photos/".length());
+                if (reviewId.isEmpty() || reviewId.indexOf('/') >= 0) {
+                    throw new IllegalArgumentException("Invalid review ID");
+                }
+
+                String photo = files.loadPhoto(reviewId);
+                if (photo == null) {
+                    send(ex, 404, errorJson(
+                            "Photo not found",
+                            "PhotoNotFoundException"));
+                    return;
+                }
+
+                send(ex, 200, JsonUtil.field("photo", photo)
+                        .replaceFirst("^", "{") + "}");
+                return;
+            }
+
+            if ("POST".equals(method) && "/api/reviews".equals(path)) {
+                User user = requireUser(ex);
+                String body = readBody(ex);
+
+                String itemId = JsonUtil.getString(body, "itemId");
+                int[] scores = JsonUtil.getIntArray(body, "scores");
+                String comment = JsonUtil.getString(body, "comment");
+                String photo = JsonUtil.getString(body, "photo");
+
+                RateableItem item = items.findById(itemId);
+
+                // Match this call to the parameter order in ReviewManager.addReview().
+                reviews.addReview(
+                        user,
+                        item,
+                        scores,
+                        comment,
+                        currentSemester,
+                        photo,
+                        ai);
+
+                files.saveReviews(reviews);
+                send(ex, 200, "{\"ok\":true,\"status\":\"PUBLISHED\"}");
+                return;
+            }
+
+            if ("GET".equals(method) && "/api/me/reviews".equals(path)) {
+                User user = requireUser(ex);
+                Review[] ownReviews =
+                        reviews.reviewsByUser(user.getMatricNo());
+
+                send(ex, 200, reviewArrayJson(ownReviews));
+                return;
+            }
+
+            if (path.startsWith("/api/reviews/")) {
+                String remainder =
+                        path.substring("/api/reviews/".length());
+                String[] parts = remainder.split("/");
+
+                if (parts.length == 1 && !parts[0].isEmpty()) {
+                    String reviewId = parts[0];
+
+                    if ("PUT".equals(method)) {
+                        User user = requireUser(ex);
+                        String body = readBody(ex);
+                        int[] scores = JsonUtil.getIntArray(body, "scores");
+                        String comment = JsonUtil.getString(body, "comment");
+
+                        reviews.editReview(
+                                user, reviewId, scores, comment, ai);
+                        files.saveReviews(reviews);
+
+                        send(ex, 200, "{\"ok\":true}");
+                        return;
+                    }
+
+                    if ("DELETE".equals(method)) {
+                        User user = requireUser(ex);
+                        reviews.deleteReview(user, reviewId);
+                        files.saveReviews(reviews);
+
+                        send(ex, 200, "{\"ok\":true}");
+                        return;
+                    }
+                }
+
+                if (parts.length == 2 && "helpful".equals(parts[1])) {
+                    User user = requireUser(ex);
+                    String reviewId = parts[0];
+
+                    if ("POST".equals(method)) {
+                        reviews.addVote(reviewId, user.getMatricNo());
+                        files.saveVotes(reviews);
+
+                        send(ex, 200, "{"
+                                + "\"ok\":true,"
+                                + "\"helpful\":"
+                                + reviews.helpfulCount(reviewId)
+                                + "}");
+                        return;
+                    }
+
+                    if ("DELETE".equals(method)) {
+                        reviews.removeVote(reviewId, user.getMatricNo());
+                        files.saveVotes(reviews);
+
+                        send(ex, 200, "{"
+                                + "\"ok\":true,"
+                                + "\"helpful\":"
+                                + reviews.helpfulCount(reviewId)
+                                + "}");
+                        return;
+                    }
+                }
+
+                if (parts.length == 2 && "report".equals(parts[1])
+                        && "POST".equals(method)) {
+                    User user = requireUser(ex);
+                    String body = readBody(ex);
+                    String reason = JsonUtil.getString(body, "reason");
+
+                    reviews.addReport(
+                            parts[0], user.getMatricNo(), reason);
+                    files.saveReports(reviews);
+
+                    send(ex, 200, "{\"ok\":true}");
+                    return;
+                }
+            }
+
+            if ("GET".equals(method) && "/api/me/suggestions".equals(path)) {
+                User user = requireUser(ex);
+                Suggestion[] ownSuggestions =
+                        suggestions.listByStudent(user.getMatricNo());
+
+                send(ex, 200, suggestionsJson(ownSuggestions));
+                return;
+            }
+
+            if ("POST".equals(method) && "/api/suggestions".equals(path)) {
+                User user = requireUser(ex);
+                String body = readBody(ex);
+
+                String category = categoryFromClient(
+                        JsonUtil.getString(body, "category"));
+                String name = JsonUtil.getString(body, "name");
+                String details = JsonUtil.getString(body, "details");
+                String suggestionId = suggestions.nextId();
+
+                suggestions.addSuggestion(
+                        user,
+                        category,
+                        name,
+                        details,
+                        currentSemester,
+                        items);
+
+                files.saveSuggestions(suggestions);
+
+                send(ex, 200, "{"
+                        + "\"ok\":true,"
+                        + JsonUtil.field("id", suggestionId) + ","
+                        + "\"supporters\":1"
+                        + "}");
+                return;
+            }
+
+            if (path.startsWith("/api/admin/")) {
+                User admin = requireAdmin(ex);
+
+                if ("POST".equals(method)
+                        && "/api/admin/items".equals(path)) {
+                    String body = readBody(ex);
+                    String category = categoryFromClient(
+                            JsonUtil.getString(body, "category"));
+
+                    String id = items.nextId(category);
+                    RateableItem newItem;
+
+                    if ("COURSE".equals(category)) {
+                        newItem = new Course(
+                                id,
+                                JsonUtil.getString(body, "code"),
+                                JsonUtil.getString(body, "name"),
+                                JsonUtil.getString(body, "faculty"),
+                                JsonUtil.getString(body, "department"),
+                                parseBodyInt(body, "credits"));
+                    } else if ("CAFE".equals(category)) {
+                        newItem = new Cafe(
+                                id,
+                                JsonUtil.getString(body, "name"),
+                                JsonUtil.getString(body, "description"),
+                                JsonUtil.getString(body, "location"));
+                    } else if ("STUDYSPOT".equals(category)) {
+                        newItem = new StudySpot(
+                                id,
+                                JsonUtil.getString(body, "name"),
+                                JsonUtil.getString(body, "description"),
+                                JsonUtil.getString(body, "location"));
+                    } else if ("PARTY".equals(category)) {
+                        newItem = new StudentParty(
+                                id,
+                                JsonUtil.getString(body, "name"),
+                                JsonUtil.getString(body, "description"));
+                    } else {
+                        throw new IllegalArgumentException(
+                                "Unknown item category");
+                    }
+
+                    items.addItem(newItem, admin);
+                    files.saveItems(items);
+
+                    send(ex, 200, "{"
+                            + "\"ok\":true,"
+                            + JsonUtil.field("id", id)
+                            + "}");
+                    return;
+                }
+
+                if (path.startsWith("/api/admin/items/")) {
+                    String id = path.substring(
+                            "/api/admin/items/".length());
+
+                    if ("PUT".equals(method) && !id.isEmpty()) {
+                        String body = readBody(ex);
+                        RateableItem item = items.findById(id);
+                        String name = JsonUtil.getString(body, "name");
+
+                        item.setName(name);
+                        files.saveItems(items);
+
+                        send(ex, 200, "{\"ok\":true}");
+                        return;
+                    }
+
+                    if ("DELETE".equals(method) && !id.isEmpty()) {
+                        items.deleteItem(id, admin);
+                        files.saveItems(items);
+
+                        send(ex, 200, "{\"ok\":true}");
+                        return;
+                    }
+                }
+
+                if ("GET".equals(method)
+                        && "/api/admin/flagged".equals(path)) {
+                    Review[] flagged = reviews.flaggedReviews();
+                    send(ex, 200, reviewArrayJson(flagged));
+                    return;
+                }
+
+                if (path.startsWith("/api/admin/flagged/")
+                        && "POST".equals(method)) {
+                    String reviewId = path.substring(
+                            "/api/admin/flagged/".length());
+                    String body = readBody(ex);
+                    String action = JsonUtil.getString(body, "action");
+
+                    if ("approve".equalsIgnoreCase(action)) {
+                        reviews.handleFlagged(admin, reviewId, true);
+                    } else if ("delete".equalsIgnoreCase(action)) {
+                        reviews.handleFlagged(admin, reviewId, false);
+                    } else {
+                        throw new IllegalArgumentException(
+                                "Action must be approve or delete");
+                    }
+
+                    files.saveReviews(reviews);
+                    files.saveReports(reviews);
+
+                    send(ex, 200, "{\"ok\":true}");
+                    return;
+                }
+
+                if ("GET".equals(method)
+                        && "/api/admin/suggestions".equals(path)) {
+                    Suggestion[] waiting = suggestions.listWaiting();
+                    send(ex, 200, suggestionsJson(waiting));
+                    return;
+                }
+
+                if (path.startsWith("/api/admin/suggestions/")
+                        && "POST".equals(method)) {
+                    String suggestionId = path.substring(
+                            "/api/admin/suggestions/".length());
+                    String body = readBody(ex);
+                    String action = JsonUtil.getString(body, "action");
+
+                    if ("added".equalsIgnoreCase(action)) {
+                        String itemId = JsonUtil.getString(body, "itemId");
+                        suggestions.markAdded(
+                                suggestionId, itemId, admin);
+                    } else if ("rejected".equalsIgnoreCase(action)) {
+                        String reason = JsonUtil.getString(body, "reason");
+                        suggestions.reject(
+                                suggestionId, reason, admin);
+                    } else {
+                        throw new IllegalArgumentException(
+                                "Action must be added or rejected");
+                    }
+
+                    files.saveSuggestions(suggestions);
+
+                    send(ex, 200, "{\"ok\":true}");
+                    return;
+                }
+            }
+
+            send(ex, 404, errorJson(
+                    "API route not found",
+                    "ApiRouteNotFoundException"));
+        } catch (UMRateException e) {
+            send(ex, e.getHttpStatus(),
+                    errorJson(e.getMessage(), e.getClass().getSimpleName()));
+        } catch (IllegalArgumentException e) {
+            send(ex, 400,
+                    errorJson(e.getMessage(), "InvalidInputException"));
+        }
     }
 
-    /** Serves web/index.html, css, js and images. Never serve anything outside web/. */
     private void handleStatic(HttpExchange ex) throws IOException {
-        // TODO Member C
-        throw new UnsupportedOperationException("TODO handleStatic");
+        String method = ex.getRequestMethod();
+
+        if (!"GET".equalsIgnoreCase(method)
+                && !"HEAD".equalsIgnoreCase(method)) {
+            sendBytes(
+                    ex,
+                    405,
+                    "text/plain; charset=utf-8",
+                    "Method not allowed".getBytes(StandardCharsets.UTF_8));
+            return;
+        }
+
+        String requestPath = ex.getRequestURI().getPath();
+        if (requestPath == null || requestPath.equals("/")) {
+            requestPath = "/index.html";
+        }
+
+        // Resolve the request under web/ and reject paths outside that directory.
+        String relativePath = requestPath.startsWith("/")
+                ? requestPath.substring(1)
+                : requestPath;
+
+        Path webRoot = Paths.get(WEB_DIR).toAbsolutePath().normalize();
+        Path file = webRoot.resolve(relativePath).normalize();
+
+        if (!file.startsWith(webRoot) || !Files.isRegularFile(file)) {
+            sendBytes(
+                    ex,
+                    404,
+                    "text/plain; charset=utf-8",
+                    "File not found".getBytes(StandardCharsets.UTF_8));
+            return;
+        }
+
+        String contentType = contentTypeFor(file);
+        byte[] body = Files.readAllBytes(file);
+
+        if ("HEAD".equalsIgnoreCase(method)) {
+            ex.getResponseHeaders().set("Content-Type", contentType);
+            ex.sendResponseHeaders(200, -1);
+            ex.close();
+            return;
+        }
+
+        sendBytes(ex, 200, contentType, body);
     }
 
-    /** Creates a random token (java.security.SecureRandom), stores a Session, returns the token. */
     private String createSession(User user) {
-        // TODO Member C
-        throw new UnsupportedOperationException("TODO createSession");
+        // Keep the session array within its fixed capacity.
+        if (sessionCount >= MAX_SESSIONS) {
+            for (int i = 0; i < sessionCount - 1; i++) {
+                sessions[i] = sessions[i + 1];
+            }
+            sessions[sessionCount - 1] = null;
+            sessionCount--;
+        }
+
+        SecureRandom random = new SecureRandom();
+        byte[] bytes = new byte[32];
+        String token;
+
+        // Generate a token and make sure it is not already in use.
+        do {
+            random.nextBytes(bytes);
+            token = toHex(bytes);
+        } while (findSession(token) >= 0);
+
+        sessions[sessionCount] = new Session(token, user);
+        sessionCount++;
+
+        return token;
     }
 
-    /** Reads "Authorization: <token>" and finds its Session. R1: throws NotLoggedInException when missing. */
-    private User requireUser(HttpExchange ex) throws NotLoggedInException {
-        // TODO Member C
-        throw new UnsupportedOperationException("TODO requireUser");
+    private User requireUser(HttpExchange ex)
+            throws NotLoggedInException {
+        String authorization =
+                ex.getRequestHeaders().getFirst("Authorization");
+
+        if (authorization == null || authorization.trim().isEmpty()) {
+            throw new NotLoggedInException();
+        }
+
+        String token = authorization.trim();
+        if (token.startsWith("Bearer ")) {
+            token = token.substring("Bearer ".length()).trim();
+        }
+
+        int index = findSession(token);
+        if (index < 0) {
+            throw new NotLoggedInException();
+        }
+
+        return sessions[index].getUser();
     }
 
-    /** Writes a JSON response with the given HTTP status (UTF-8, Content-Type: application/json). */
-    private void send(HttpExchange ex, int status, String json) throws IOException {
-        // TODO Member C
-        throw new UnsupportedOperationException("TODO send");
+    private User requireAdmin(HttpExchange ex)
+            throws NotLoggedInException, UnauthorizedActionException {
+        User user = requireUser(ex);
+
+        if (!"admin".equalsIgnoreCase(user.getRole())) {
+            throw new UnauthorizedActionException();
+        }
+
+        return user;
     }
 
-    /** Reads the whole request body as a UTF-8 string. */
+    private User optionalUser(HttpExchange ex) {
+        try {
+            return requireUser(ex);
+        } catch (NotLoggedInException e) {
+            return null;
+        }
+    }
+
+    private void removeSession(HttpExchange ex) {
+        String authorization =
+                ex.getRequestHeaders().getFirst("Authorization");
+        if (authorization == null) {
+            return;
+        }
+
+        String token = authorization.trim();
+        if (token.startsWith("Bearer ")) {
+            token = token.substring("Bearer ".length()).trim();
+        }
+
+        int index = findSession(token);
+        if (index < 0) {
+            return;
+        }
+
+        for (int i = index; i < sessionCount - 1; i++) {
+            sessions[i] = sessions[i + 1];
+        }
+
+        sessions[sessionCount - 1] = null;
+        sessionCount--;
+    }
+
+    private int findSession(String token) {
+        if (token == null) {
+            return -1;
+        }
+
+        for (int i = 0; i < sessionCount; i++) {
+            if (sessions[i] != null
+                    && sessions[i].getToken().equals(token)) {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
+    private String queryParam(HttpExchange ex, String name) {
+        String query = ex.getRequestURI().getRawQuery();
+        if (query == null || name == null) {
+            return null;
+        }
+
+        String[] parts = query.split("&");
+        for (String part : parts) {
+            String[] pair = part.split("=", 2);
+            String key = URLDecoder.decode(
+                    pair[0], StandardCharsets.UTF_8);
+
+            if (name.equals(key)) {
+                String value = pair.length == 2 ? pair[1] : "";
+                return URLDecoder.decode(
+                        value, StandardCharsets.UTF_8);
+            }
+        }
+
+        return null;
+    }
+
+    private int queryInt(
+            HttpExchange ex,
+            String name,
+            int defaultValue) {
+        String value = queryParam(ex, name);
+        if (value == null || value.trim().isEmpty()) {
+            return defaultValue;
+        }
+
+        try {
+            return Integer.parseInt(value);
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException(
+                    "Invalid value for " + name);
+        }
+    }
+
+    private String categoryFromClient(String category) {
+        if (category == null || category.trim().isEmpty()) {
+            return null;
+        }
+
+        String value = category.trim().toUpperCase();
+
+        if ("SPOT".equals(value)) {
+            return "STUDYSPOT";
+        }
+
+        if ("COURSE".equals(value)
+                || "CAFE".equals(value)
+                || "STUDYSPOT".equals(value)
+                || "PARTY".equals(value)) {
+            return value;
+        }
+
+        throw new IllegalArgumentException("Unknown item category");
+    }
+
+    private RateableItem[] withoutParties(RateableItem[] source) {
+        int count = 0;
+
+        for (RateableItem item : source) {
+            if (item != null && !"PARTY".equals(item.getCategory())) {
+                count++;
+            }
+        }
+
+        RateableItem[] result = new RateableItem[count];
+        int index = 0;
+
+        for (RateableItem item : source) {
+            if (item != null && !"PARTY".equals(item.getCategory())) {
+                result[index++] = item;
+            }
+        }
+
+        return result;
+    }
+
+    private String itemListJson(RateableItem[] list) {
+        StringBuilder result = new StringBuilder("[");
+
+        for (int i = 0; i < list.length; i++) {
+            if (i > 0) {
+                result.append(',');
+            }
+
+            RateableItem item = list[i];
+            result.append("{")
+                    .append(JsonUtil.field("id", item.getId())).append(',')
+                    .append(JsonUtil.field("name", item.getName())).append(',')
+                    .append(JsonUtil.field(
+                            "avgScore",
+                            reviews.overallAverage(item))).append(',')
+                    .append("\"reviewCount\":")
+                    .append(reviews.reviewsForItem(
+                            item.getId(), true).length)
+                    .append("}");
+        }
+
+        return result.append(']').toString();
+    }
+
+    private String pagedReviewsJson(
+            Review[] allReviews,
+            int page,
+            int size) {
+        int start = (page - 1) * size;
+        int end = Math.min(start + size, allReviews.length);
+
+        if (start >= allReviews.length) {
+            start = allReviews.length;
+            end = allReviews.length;
+        }
+
+        StringBuilder result = new StringBuilder("{\"reviews\":[");
+        for (int i = start; i < end; i++) {
+            if (i > start) {
+                result.append(',');
+            }
+            result.append(reviewJson(allReviews[i]));
+        }
+
+        result.append("],\"total\":")
+                .append(allReviews.length)
+                .append('}');
+
+        return result.toString();
+    }
+
+    private String reviewArrayJson(Review[] reviewList) {
+        StringBuilder result = new StringBuilder("[");
+
+        for (int i = 0; i < reviewList.length; i++) {
+            if (i > 0) {
+                result.append(',');
+            }
+            result.append(reviewJson(reviewList[i]));
+        }
+
+        return result.append(']').toString();
+    }
+
+    private String reviewJson(Review review) {
+        User reviewer = users.findByMatric(review.getMatricNo());
+        String reviewerName = reviewer == null
+                ? review.getMatricNo()
+                : reviewer.getName();
+
+        return "{"
+                + JsonUtil.field("id", review.getId()) + ","
+                + JsonUtil.field("reviewer", reviewerName) + ","
+                + JsonUtil.field("scores", review.getScores()) + ","
+                + JsonUtil.field("comment", review.getComment()) + ","
+                + JsonUtil.field("date", review.getDate()) + ","
+                + JsonUtil.field(
+                "helpful",
+                reviews.helpfulCount(review.getId()))
+                + "}";
+    }
+
+    private String suggestionsJson(Suggestion[] list) {
+        StringBuilder result = new StringBuilder("[");
+
+        for (int i = 0; i < list.length; i++) {
+            if (i > 0) {
+                result.append(',');
+            }
+
+            Suggestion suggestion = list[i];
+            result.append("{")
+                    .append(JsonUtil.field(
+                            "id", suggestion.getId())).append(',')
+                    .append(JsonUtil.field(
+                            "category", suggestion.getCategory())).append(',')
+                    .append(JsonUtil.field(
+                            "name", suggestion.getName())).append(',')
+                    .append(JsonUtil.field(
+                            "details", suggestion.getDetails())).append(',')
+                    .append(JsonUtil.field(
+                            "status", suggestion.getStatus())).append(',')
+                    .append(JsonUtil.field(
+                            "itemId", suggestion.getItemId())).append(',')
+                    .append(JsonUtil.field(
+                            "reason", suggestion.getReason())).append(',')
+                    .append(JsonUtil.field(
+                            "date", suggestion.getDate()))
+                    .append("}");
+        }
+
+        return result.append(']').toString();
+    }
+
+    private int parseBodyInt(String body, String name) {
+        String value = JsonUtil.getString(body, name);
+
+        try {
+            return Integer.parseInt(value);
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException(
+                    "Invalid number for " + name);
+        }
+    }
+
+    private String send(HttpExchange ex, int status, String json)
+            throws IOException {
+        String body = json == null ? "" : json;
+        sendBytes(
+                ex,
+                status,
+                "application/json; charset=utf-8",
+                body.getBytes(StandardCharsets.UTF_8));
+        return body;
+    }
+
+    private String errorJson(String message, String exceptionName) {
+        return "{"
+                + JsonUtil.field("error", message) + ","
+                + JsonUtil.field("exception", exceptionName)
+                + "}";
+    }
+
+    private void sendBytes(
+            HttpExchange ex,
+            int status,
+            String contentType,
+            byte[] body) throws IOException {
+        byte[] responseBody = body == null ? new byte[0] : body;
+
+        ex.getResponseHeaders().set("Content-Type", contentType);
+        ex.sendResponseHeaders(status, responseBody.length);
+
+        try (OutputStream output = ex.getResponseBody()) {
+            output.write(responseBody);
+        }
+    }
+
+    private static String toHex(byte[] bytes) {
+        char[] digits = "0123456789abcdef".toCharArray();
+        char[] result = new char[bytes.length * 2];
+
+        for (int i = 0; i < bytes.length; i++) {
+            int value = bytes[i] & 0xff;
+            result[i * 2] = digits[value >>> 4];
+            result[i * 2 + 1] = digits[value & 0x0f];
+        }
+
+        return new String(result);
+    }
+
+    private static String contentTypeFor(Path file) {
+        String name = file.getFileName().toString().toLowerCase();
+
+        if (name.endsWith(".html")) return "text/html; charset=utf-8";
+        if (name.endsWith(".css")) return "text/css; charset=utf-8";
+        if (name.endsWith(".js")) return "application/javascript; charset=utf-8";
+        if (name.endsWith(".svg")) return "image/svg+xml";
+        if (name.endsWith(".png")) return "image/png";
+        if (name.endsWith(".jpg") || name.endsWith(".jpeg")) return "image/jpeg";
+        if (name.endsWith(".webp")) return "image/webp";
+        if (name.endsWith(".ico")) return "image/x-icon";
+
+        return "application/octet-stream";
+    }
+
     private String readBody(HttpExchange ex) throws IOException {
-        // TODO Member C
-        throw new UnsupportedOperationException("TODO readBody");
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        byte[] buffer = new byte[4096];
+
+        try (InputStream input = ex.getRequestBody()) {
+            int bytesRead;
+            while ((bytesRead = input.read(buffer)) != -1) {
+                output.write(buffer, 0, bytesRead);
+            }
+        }
+
+        return new String(output.toByteArray(), StandardCharsets.UTF_8);
     }
 }

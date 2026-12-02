@@ -41,14 +41,23 @@ public class ItemManager {
         if (actor == null || !actor.canManage()) {
             throw new UnauthorizedActionException("Only an Admin can add items.");
         }
+        if (item == null) {
+            throw new IllegalArgumentException("Item is required");
+        }
         if (itemCount >= MAX_ITEMS) {
             throw new StorageFullException("Item storage is full.");
         }
 
+        // Prevent two catalogue items from using the same ID.
+        for (int i = 0; i < itemCount; i++) {
+            if (items[i].getId().equals(item.getId())) {
+                throw new IllegalArgumentException("An item with this ID already exists");
+            }
+        }
+
+        // Add the item only after all checks pass.
         items[itemCount] = item;
         itemCount++;
-
-        throw new UnsupportedOperationException("TODO addItem");
     }
 
     /**

@@ -100,14 +100,10 @@ public class UserManager {
 
     /** true for 8 digits, e.g. 22102345. Check each char yourself or use String.matches(). */
     public static boolean isValidMatric(String matricNo) {
-        if (matricNo == null) {
+        if (matricNo == null || matricNo.length() != 8) {
             return false;
         }
 
-        String value = matricNo.trim();
-        if (value.length() != 8) {
-            return false;
-        }
         for (int i = 0; i < matricNo.length(); i++) {
             char ch = matricNo.charAt(i);
             if (ch < '0' || ch > '9') {

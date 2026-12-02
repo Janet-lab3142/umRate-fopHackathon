@@ -183,18 +183,27 @@ public class SuggestionManager {
     }
 
     /** Moderator pressed Add and created the item: link it. actor must canManage(). */
-    public void markAdded(String suggestionId, String itemId, User actor) throws UnauthorizedActionException {
-        // TODO Member B
+    public void markAdded(String suggestionId, String itemId, User actor)
+            throws UnauthorizedActionException {
+        requireModerator(actor);
+
+        if (itemId == null || itemId.trim().isEmpty()) {
+            throw new IllegalArgumentException("Item ID is required");
+        }
+
         int index = findSuggestionIndex(suggestionId);
         if (index >= 0 && Suggestion.WAITING.equals(suggestions[index].getStatus())) {
-            suggestions[index].markAdded(itemId);
+            suggestions[index].markAdded(itemId.trim());
         }
     }
 
     /** Moderator pressed Not added with a reason: Already listed, Not at UM, Not appropriate, Not enough detail. */
-    public void reject(String suggestionId, String reason, User actor) throws UnauthorizedActionException {
+    public void reject(String suggestionId, String reason, User actor)
+            throws UnauthorizedActionException, InvalidSuggestionException {
+        requireModerator(actor);
+
         if (reason == null || reason.trim().isEmpty()) {
-            return;
+            throw new InvalidSuggestionException("Choose a reason for rejecting the suggestion");
         }
 
         int index = findSuggestionIndex(suggestionId);

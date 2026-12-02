@@ -7,7 +7,7 @@ package umrate.exception;
 public class InvalidMatricException extends UMRateException {
 
     public InvalidMatricException() {
-        super("Invalid matric no., e.g. U2102345");
+        super("Invalid matric no., e.g. 22102345");
     }
 
     public InvalidMatricException(String message) {
