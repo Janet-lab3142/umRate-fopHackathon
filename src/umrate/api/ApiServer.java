@@ -95,6 +95,14 @@ public class ApiServer {
                 String matricNo = JsonUtil.getString(body, "matricNo");
                 String name = JsonUtil.getString(body, "name");
                 String password = JsonUtil.getString(body, "password");
+                String email = JsonUtil.getString(body, "email");
+
+                if (email == null
+                        || !email.trim().toLowerCase().matches(
+                        "^[^\\s@]+@siswa\\.um\\.edu\\.my$")) {
+                    throw new IllegalArgumentException(
+                            "Use a valid @siswa.um.edu.my email address");
+                }
 
                 users.register(matricNo, name, password);
                 files.saveUsers(users);
