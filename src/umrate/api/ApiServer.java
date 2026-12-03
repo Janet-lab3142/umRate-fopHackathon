@@ -17,7 +17,52 @@ import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 
 import umrate.ai.AIService;
+import umrate.exception.InvalidEmailException;
 import umrate.exception.InvalidMatricException;
+import umrate.exception.NotLoggedInException;
+import umrate.exception.UMRateException;
+import umrate.exception.UnauthorizedActionException;
+import umrate.manager.ItemManager;
+import umrate.manager.ReviewManager;
+import umrate.manager.SuggestionManager;
+import umrate.manager.UserManager;
+import umrate.model.Cafe;
+import umrate.model.Course;
+import umrate.model.RateableItem;
+import umrate.model.Review;
+import umrate.model.Session;
+import umrate.model.StudentParty;
+import umrate.model.StudySpot;
+import umrate.model.Suggestion;
+import umrate.model.User;
+import umrate.storage.FileHandler;
+
+/**
+ * Connects the web frontend to the Java backend and serves frontend files.
+ * API exceptions are converted into JSON responses in one place.
+ * Owner: Member C.
+ */
+public class ApiServer package umrate.api;
+
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.InetSocketAddress;
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.security.SecureRandom;
+import java.time.LocalDate;
+
+import com.sun.net.httpserver.HttpExchange;
+import com.sun.net.httpserver.HttpServer;
+
+import umrate.ai.AIService;
+import umrate.exception.InvalidMatricException;
+import umrate.exception.InvalidEmailException;
 import umrate.exception.NotLoggedInException;
 import umrate.exception.UMRateException;
 import umrate.exception.UnauthorizedActionException;
@@ -98,10 +143,8 @@ public class ApiServer {
                 String email = JsonUtil.getString(body, "email");
 
                 if (email == null
-                        || !email.trim().toLowerCase().matches(
-                        "^[^\\s@]+@siswa\\.um\\.edu\\.my$")) {
-                    throw new IllegalArgumentException(
-                            "Use a valid @siswa.um.edu.my email address");
+                        || !email.matches("(?i)^[^\\s@]+@siswa\\.um\\.edu\\.my$")) {
+                    throw new InvalidEmailException();
                 }
 
                 users.register(matricNo, name, password);
