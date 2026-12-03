@@ -60,8 +60,8 @@ REPORT_REASONS = ['Insult or personal attack','Fake or spam review','Wrong place
 NOT_ADDED = ['Already listed','Not at UM','Not appropriate','Not enough detail']
 STARWORD = ['Poor','Below average','Okay','Good','Excellent']
 matric regex = /^[A-Z]\d{7}$/ (input is trimmed + uppercased first)
-demo student = { matric:'U2102345', password:'demo1234', name:'Tan Mei Ling', role:'student' }
-demo admin   = { matric:'A0000001', name:'Moderator', role:'admin' }   // no password check in prototype
+demo student = { matric:'22102345', password:'demo1234', name:'Tan Mei Ling', role:'student' }
+demo admin   = { matric:'00000001', name:'Moderator', role:'admin' }   // no password check in prototype
 ```
 
 ### 0.4 `state` shape (frontend)
@@ -270,10 +270,10 @@ Filters (`label` → predicate): course `4 stars and up` overall≥4, `Lighter w
 | `#flipback` "← Back to reviews" | back | click | flip back | none | — |
 | `#lflip` | mouse | pointermove / pointerleave | tilt ±5°, lift 1.01, glare vars `--gx --gxb --gy` | none | — |
 | page load | first visit | timer 900 ms | one nudge (`bindLogin.nudged`) | none | — |
-| `input#matric` (`#mf`, `#mmsg`) | all | — | prefilled `U2102345` | — | — |
+| `input#matric` (`#mf`, `#mmsg`) | all | — | prefilled `22102345` | — | — |
 | `input#pw` (`#pf`, `#pmsg`) | all | — | prefilled `demo1234` | — | — |
 | `form#lform` submit "Sign in" | all | submit | see §2.1 | `POST /api/login {matricNo, password}` → `{token, name, role}` | toast `Welcome back`; go `state.after || 'home'` |
-| `button#asadmin` "Sign in as moderator (demo)" | all | click | `go({matric:'A0000001', name:'Moderator', role:'admin'})` | real build: same `POST /api/login` with an ADMIN account | — |
+| `button#asadmin` "Sign in as moderator (demo)" | all | click | `go({matric:'00000001', name:'Moderator', role:'admin'})` | real build: same `POST /api/login` with an ADMIN account | — |
 
 ### 1.12 Other
 
@@ -391,7 +391,7 @@ All validation failures keep the user's input (`state.draft`, `state.sdraft`, lo
 | `NotLoggedInException` | 401 | Please log in first | guard redirect; Helpful/Report as guest; locked party page |
 | `UnauthorizedActionException` | 403 | No permission | `#admin` as student; delete someone else's review |
 | `ItemNotFoundException` | 404 | Item not found | `notFound()` for unknown `#item-`/`#write-` id |
-| `InvalidMatricException` | 400 | Invalid matric no., e.g. U2102345 | login regex |
+| `InvalidMatricException` | 400 | Invalid matric no., e.g. 22102345 | login regex |
 | `InvalidLoginException` | 400 | Wrong matric no. or password | login |
 | `DuplicateUserException` | 400 | This matric no. is already registered | **no register UI** |
 | `InvalidRatingException` | 400 | Please give 1-5 stars for each criterion | write step 1 |
@@ -413,7 +413,7 @@ All validation failures keep the user's input (`state.draft`, `state.sdraft`, lo
 
 ```jsonc
 // POST /api/login
-{ "matricNo": "U2102345", "password": "demo1234" }
+{ "matricNo": "22102345", "password": "demo1234" }
 → 200 { "token": "…", "name": "Tan Mei Ling", "role": "STUDENT" | "ADMIN" }
 // frontend: state.user = { matric: matricNo, name, role: role.toLowerCase() === 'admin' ? 'admin' : 'student' }
 

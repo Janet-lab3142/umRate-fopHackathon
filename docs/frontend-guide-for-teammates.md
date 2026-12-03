@@ -31,8 +31,8 @@
 **自动跳转规则**：没登录的人打开 `#me`、`#admin`、`#pick`、`#suggest`、`#write-…` 时，会被送到 `#login`，弹出 `NotLoggedInException` 提示。登录成功后，会自动回到原本要去的页面。
 
 **两种身份**：
-- **学生**：Tan Mei Ling，学号 U2102345，密码 demo1234（登录表单已经预先填好）
-- **Moderator**：按"Sign in as moderator (demo)"就直接登入，学号 A0000001
+- **学生**：Tan Mei Ling，学号 22102345，密码 demo1234（登录表单已经预先填好）
+- **Moderator**：按"Sign in as moderator (demo)"就直接登入，学号 00000001
 
 ---
 
@@ -216,7 +216,7 @@
 | **左边翻转卡的正面**（校门照片加 3 张评价卡） | 点卡片任何地方，或按 Enter / 空格，会翻到背面。鼠标停在上面 1.4 秒（底部金色进度条会跑满）也会自动翻。第一次进来会轻轻晃一下，暗示可以翻 | 【纯前端】 |
 | **背面**（Why we built this，3 个重点） | 点背面任何地方，或按 **← Back to reviews**，就翻回正面 | 【纯前端】 |
 | 鼠标在卡上移动 | 卡片会微微倾斜，有一道光跟着鼠标走 | 【纯前端】 |
-| **Matric no.**（已预先填 U2102345） | 自动转成大写，规则是 1 个英文字母 + 7 个数字 | 【Java】`UserManager.isValidMatric` |
+| **Matric no.**（已预先填 22102345） | 自动转成大写，规则是 1 个英文字母 + 7 个数字 | 【Java】`UserManager.isValidMatric` |
 | **Password**（已预先填 demo1234） | — | 【Java】密码要 hash 后比对 |
 | **Sign in** | 学号格式错：`InvalidMatricException`，红字出现在学号栏。学号或密码错：`InvalidLoginException`，红字出现在密码栏。成功：提示"Welcome back"，跳回原本的页面 | 【Java】`POST /api/login` → token、name、role |
 | **Sign in as moderator (demo)** | 直接用 moderator 身份登入，不用密码 | 【Java】正式版要换成真正的 Admin 帐号登录 |

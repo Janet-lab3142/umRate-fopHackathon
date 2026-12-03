@@ -7,7 +7,7 @@ import umrate.exception.InvalidSuggestionException;
  * Several students can ask for the same thing; each one is added to supporters[] (no duplicates).
  * Line in suggestions.txt (details is the LAST field, because it may contain anything):
  * id|category|name|status|date|itemId|reason|supporters|details
- * SG001|COURSE|WIA2005 Algorithm Design and Analysis|WAITING|2026-11-27|||U2100011;U2100187|FSKTM, Software Engineering, Year 2
+ * SG001|COURSE|WIA2005 Algorithm Design and Analysis|WAITING|2026-11-27|||22100011;22100187|FSKTM, Software Engineering, Year 2
  * itemId is filled when a moderator adds it (status ADDED); reason when it is not added (status REJECTED).
  * Owner: Member A.
  */

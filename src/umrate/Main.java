@@ -29,7 +29,7 @@ public class Main {
         files.loadSuggestions(suggestions);
         String semester = files.loadConfig("currentSemester", "2026/2027-S1");
 
-        AIService ai = new AIService(System.getenv("UMRATE_AI_KEY"));   // null = offline fallback
+        AIService ai = new AIService(System.getenv("ILMU_API_KEY"));   // null = apikey.txt, else offline fallback
 
         ApiServer server = new ApiServer(users, items, reviews, suggestions, ai, files, semester);
         server.start();

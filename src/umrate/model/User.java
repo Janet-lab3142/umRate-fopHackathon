@@ -6,7 +6,7 @@ package umrate.model;
  */
 public abstract class User {
 
-    protected String matricNo;      // U2102345
+    protected String matricNo;      // 22102345
     protected String name;
     protected String passwordHash;  // SHA-256, never the real password
 
