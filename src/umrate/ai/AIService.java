@@ -15,7 +15,7 @@ import umrate.model.Review;
 
 /**
  * The two AI features (spec section 10), using java.net.http.HttpClient and the ILMU API
- * (YTL AI Labs, OpenAI-compatible Chat Completions).
+ * (YTL AI Labs, standard Chat Completions format).
  * The demo must never freeze: if the API fails or there is no key, the offline fallbacks are used.
  * The API key comes from the constructor, the ILMU_API_KEY environment variable,
  * or apikey.txt OUTSIDE data/. It is never committed.
@@ -258,7 +258,7 @@ public class AIService {
     }
 
     // ------------------------------------------------------------------
-    // ILMU API call (OpenAI-compatible Chat Completions)
+    // ILMU API call (standard Chat Completions format)
     // ------------------------------------------------------------------
 
     /** Sends one prompt to ILMU and returns its text answer, or null on any failure. */
@@ -301,7 +301,7 @@ public class AIService {
     }
 
     /**
-     * Reads choices[0].message.content out of the OpenAI-style JSON reply.
+     * Reads choices[0].message.content out of the Chat Completions JSON reply.
      * Looks for the "content" key after "message", so a separate "reasoning_content"
      * field is never mistaken for the answer. Returns null if content is missing or empty
      * (for example when reasoning used up max_tokens).

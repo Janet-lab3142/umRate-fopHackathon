@@ -41,7 +41,7 @@ These are in `data/users.txt`. Accounts created on the sign-up page are written 
 
 ## AI setup (ILMU)
 
-The AI features use the [ILMU API](https://docs.ilmu.ai) from YTL AI Labs (OpenAI-compatible, hosted in Malaysia). The default model is `ilmu-mini-v3.3`.
+The AI features use the [ILMU API](https://docs.ilmu.ai) from YTL AI Labs (standard Chat Completions format, hosted in Malaysia). The default model is `ilmu-mini-v3.3`.
 
 1. Create an API key in the ILMU console (it starts with `sk-`).
 2. Give the key to the server in one of two ways:
