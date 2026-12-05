@@ -14,6 +14,7 @@ import java.nio.file.StandardOpenOption;
 import umrate.exception.DataFileException;
 import umrate.exception.InvalidRatingException;
 import umrate.exception.InvalidSuggestionException;
+import umrate.exception.PhotoNotFoundException;
 import umrate.exception.StorageFullException;
 import umrate.exception.UMRateException;
 import umrate.manager.ItemManager;
@@ -592,12 +593,13 @@ public class FileHandler {
         );
     }
 
-    public String loadPhoto(String reviewId) throws IOException {
+    public String loadPhoto(String reviewId)
+            throws IOException, PhotoNotFoundException {
         String fileName = safePhotoFileName(reviewId);
         Path path = Paths.get(PHOTOS_DIR, fileName);
 
         if (!Files.exists(path)) {
-            return null;
+            throw new PhotoNotFoundException("Photo file missing: " + fileName);
         }
         return new String(Files.readAllBytes(path), StandardCharsets.UTF_8);
     }

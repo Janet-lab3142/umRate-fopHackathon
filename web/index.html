@@ -358,6 +358,7 @@
     .ihead .pic img { width: 100%; height: 100%; object-fit: cover; }
     .ihead .t { display: grid; gap: 18px; }
     .ihead h1 { font-size: clamp(44px, 6vw, 84px); font-weight: 700; letter-spacing: -0.055em; line-height: .92; }
+    .about { color: var(--ink2); line-height: 1.6; max-width: 60ch; margin: 0; }
     .verdict-line { font-size: clamp(18px, 2vw, 22px); font-weight: 500; line-height: 1.45; color: var(--ink2); max-width: 40ch; }
     .chips { display: flex; flex-wrap: wrap; gap: 8px; }
     .chip { background: var(--soft); border-radius: 999px; padding: 6px 13px; font-size: 13.5px; color: var(--muted); }
@@ -1334,7 +1335,7 @@
         const crit = c.crit.map((k, i) => isNeutral(it.cat, i)
             ? `<div class="crit"><span>${k}</span><span class="wv">${word(it.cat, i, it.crit[i])}</span></div>`
             : `<div class="crit"><span>${k}</span><span class="v">${f1(it.crit[i])}</span><span class="bar"><span style="width:${it.crit[i] / 5 * 100}%"></span></span></div>`).join('');
-        const facts = (it.facts || []).filter(f => f[0] !== 'Faculty' && f[0] !== 'Department').map(f => `<span class="chip">${esc(f[0])} <b>${esc(f[1])}</b></span>`).join('');
+        const about = fact(it, 'About'), facts = (it.facts || []).filter(f => f[0] !== 'Faculty' && f[0] !== 'Department' && f[0] !== 'About').map(f => `<span class="chip">${esc(f[0])} <b>${esc(f[1])}</b></span>`).join('');
         const sorted = it.reviews.slice().sort((a, b) => state.sort === 'helpful' ? b.helpful - a.helpful : Date.parse(b.date) - Date.parse(a.date));
         const src = photoSrc(it.photo);
         return `<div class="stack k-${it.cat}">
@@ -1344,6 +1345,7 @@
         <span class="label">${it.cat === 'course' ? esc(it.code) + ' · Year ' + yearOf(it) + ' · ' + it.credits + ' credits' + (it.dept === 'ALL' ? ' · Core for all ' + esc(it.fac) + ' departments' : '') : c.one}</span>
         <h1>${esc(titleOf(it))}</h1>
         ${it.summary && n >= 3 ? `<p class="verdict-line">${esc(it.summary.verdict)}</p>` : ''}
+        ${about !== '–' ? `<p class="about">${esc(about)}</p>` : ''}
         ${facts ? `<div class="chips">${facts}</div>` : ''}
         <div class="scorebox"><span class="big">${n ? f1(ov) : '–'}</span><div class="row">${stars(n ? ov : 0, true)}<span>${n} ratings · ${it.reviews.length} written reviews</span></div><div class="dist">${dist}</div>${it.cat === 'course' ? '<p class="note-small" style="grid-column:1/-1">Score uses usefulness and teaching materials only.</p>' : ''}</div>
         <div class="actions"><a class="btn" href="#write-${it.id}">${mine ? 'Edit your review' : 'Write a review'}</a></div>
@@ -1511,8 +1513,9 @@
             return { it, r, m };
         }).filter(Boolean);
         const admin = state.user.role === 'admin', sug = state.suggestions.filter(x => x.by.includes(state.user.matric));
+        const helpfulTotal = mine.reduce((a, p) => a + p.r.helpful, 0);
         return `<div class="stack"><header class="shead"><span class="label">Matric no. ${esc(state.user.matric)}</span><h1>Your reviews</h1>
-      <p><b style="color:var(--ink)">${mine.length}</b> reviews · <b style="color:var(--ink)">${mine.reduce((a, p) => a + p.r.helpful, 0)}</b> people found them helpful</p>
+      <p><b style="color:var(--ink)">${mine.length}</b> ${mine.length === 1 ? 'review' : 'reviews'} · <b style="color:var(--ink)">${helpfulTotal}</b> ${helpfulTotal === 1 ? 'person' : 'people'} found ${mine.length === 1 ? 'it' : 'them'} helpful</p>
       <div class="actions"><a class="btn sm" href="#pick">Rate something</a>${admin ? '<a class="btn line sm" href="#admin">Moderation desk</a>' : ''}</div></header>
     <section>${mine.length ? feed('me', mine, ({ it, r, m }) => reviewCard(it, r, { full: true, place: true, note: m.status === 'FLAGGED' ? '<div class="alert warn" style="font-size:14px"><b>Waiting for a moderator.</b> AI flagged this review, so only you can see it for now.</div>' : '', extra: `<span class="actions" data-row="${r.id}"><a class="btn line sm" href="#write-${it.id}">Edit</a><button class="btn danger sm" data-del="${r.id}">Delete</button></span>` }), { two: true })
             : emptyState('card', 'Your reviews will show up here.', 'Rate a course, a cafe or a study spot, and you can come back here to edit or delete it any time.', '<a class="btn" href="#pick">Rate your first place</a>')}</section>
@@ -1545,6 +1548,8 @@
       <form id="addform" novalidate style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;align-items:end;margin-bottom:22px">
         <div class="field"><label for="acat">Section</label><select id="acat">${Object.entries(CATS).map(([k, c]) => `<option value="${k}"${from && from.cat === k ? ' selected' : ''}>${c.one}</option>`).join('')}</select></div>
         <div class="field" id="anamef"><label for="aname">Name</label><input id="aname" placeholder="KK5 Cafe" value="${from ? esc(from.name) : ''}"></div>
+        <div class="field"><label for="aloc">Location <span class="muted">(optional, not for courses)</span></label><input id="aloc" placeholder="Kolej Kediaman 5"></div>
+        <div class="field"><label for="adesc">Description <span class="muted">(optional, not for courses)</span></label><input id="adesc" placeholder="Nasi lemak and drinks, open late" value="${from && from.details ? esc(from.details) : ''}"></div>
         <button class="btn" type="submit">Add listing</button></form>
       <div class="tbl"><table><thead><tr><th>ID</th><th>Name</th><th>Section</th><th>Ratings</th><th>Score</th></tr></thead><tbody>${state.items.map(it => `<tr><td>${it.id}</td><td>${esc(nameOf(it))}</td><td>${CATS[it.cat].one}</td><td>${count(it)}</td><td class="n">${count(it) ? f1(overall(it)) : '–'}</td></tr>`).join('')}</tbody></table></div></section></div>`;
     }
@@ -1565,7 +1570,7 @@
             const name = document.getElementById('aname').value.trim(), cat = document.getElementById('acat').value;
             const from = state.addFrom && state.suggestions.find(x => x.id === state.addFrom);
             try {
-                const res = await apiPost('admin/items', { category: API_CAT[cat], name, faculty: 'UNI', department: 'General studies', credits: 3, description: from ? from.details : '', location: from ? from.details : '' });
+                const res = await apiPost('admin/items', { category: API_CAT[cat], name, faculty: 'UNI', department: 'General studies', credits: 3, description: document.getElementById('adesc').value.trim(), location: document.getElementById('aloc').value.trim() });
                 if (from) await apiPost('admin/suggestions/' + from.id, { action: 'added', itemId: res.id });
                 state.addFrom = null; await sync(); render(true);
                 toast('Listing added', from ? `${name} (${res.id}) is listed. The ${from.by.length === 1 ? 'student who' : from.by.length + ' students who'} asked for it can see it now.` : `${name} (${res.id}) is now listed.`);

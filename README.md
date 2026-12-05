@@ -79,7 +79,6 @@ To send real emails, give the server a sender account (a Gmail account works):
 | `src/umrate/api` | `ApiServer` (HTTP routes under `/api/`), `JsonUtil` |
 | `data/` | Text-file storage. `photos/` holds review photos |
 | `web/` | The frontend, served at `/` |
-| `docs/` | Frontend notes for teammates |
 
 ## Design notes
 

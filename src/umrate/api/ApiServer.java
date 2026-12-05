@@ -17,10 +17,14 @@ import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 
 import umrate.ai.AIService;
+import umrate.exception.AISummaryUnavailableException;
+import umrate.exception.ApiRouteNotFoundException;
 import umrate.exception.DuplicateUserException;
 import umrate.exception.InvalidEmailException;
 import umrate.exception.InvalidMatricException;
 import umrate.exception.NotLoggedInException;
+import umrate.exception.PhotoNotFoundException;
+import umrate.exception.ReviewNotFoundException;
 import umrate.exception.UMRateException;
 import umrate.exception.UnauthorizedActionException;
 import umrate.mail.Mailer;
@@ -329,10 +333,8 @@ public class ApiServer {
                 int reviewCount = itemReviews.length;
 
                 if (reviewCount < 3) {
-                    send(ex, 200, errorJson(
-                            "At least 3 visible reviews are needed for a summary",
-                            "AISummaryUnavailableException"));
-                    return;
+                    throw new AISummaryUnavailableException(
+                            "At least 3 visible reviews are needed for a summary");
                 }
 
                 String[] summary =
@@ -345,10 +347,7 @@ public class ApiServer {
                             itemReviews);
 
                     if (summary == null || summary.length < 3) {
-                        send(ex, 200, errorJson(
-                                "The AI summary is currently unavailable",
-                                "AISummaryUnavailableException"));
-                        return;
+                        throw new AISummaryUnavailableException();
                     }
 
                     files.saveSummary(itemId, reviewCount, summary);
@@ -367,15 +366,16 @@ public class ApiServer {
                 String reviewId =
                         path.substring("/api/photos/".length());
 
-                Review review = findReview(reviewId);
-                if (review == null
-                        || !Review.VISIBLE.equals(review.getStatus())
+                Review review;
+                try {
+                    review = findReview(reviewId);
+                } catch (ReviewNotFoundException e) {
+                    throw new PhotoNotFoundException();
+                }
+                if (!Review.VISIBLE.equals(review.getStatus())
                         || review.getPhotoFile() == null
                         || review.getPhotoFile().isEmpty()) {
-                    send(ex, 404, errorJson(
-                            "Photo not found",
-                            "PhotoNotFoundException"));
-                    return;
+                    throw new PhotoNotFoundException();
                 }
 
                 RateableItem item = items.findById(review.getItemId());
@@ -384,12 +384,6 @@ public class ApiServer {
                 }
 
                 String photo = files.loadPhoto(reviewId);
-                if (photo == null) {
-                    send(ex, 404, errorJson(
-                            "Photo not found",
-                            "PhotoNotFoundException"));
-                    return;
-                }
 
                 send(ex, 200, "{"
                         + JsonUtil.field("photo", photo)
@@ -624,6 +618,12 @@ public class ApiServer {
                                 "Unknown item category");
                     }
 
+                    if (!(newItem instanceof Course)) {
+                        addPlaceFacts(newItem,
+                                JsonUtil.getString(body, "location"),
+                                JsonUtil.getString(body, "description"));
+                    }
+
                     items.addItem(newItem, admin);
                     files.saveItems(items);
                     files.saveDetails(items);
@@ -677,12 +677,6 @@ public class ApiServer {
                             JsonUtil.getString(body, "action");
 
                     Review review = findReview(reviewId);
-                    if (review == null) {
-                        send(ex, 404, errorJson(
-                                "Review not found",
-                                "ReviewNotFoundException"));
-                        return;
-                    }
 
                     if ("approve".equalsIgnoreCase(action)) {
                         if (Review.FLAGGED.equals(review.getStatus())) {
@@ -784,9 +778,8 @@ public class ApiServer {
                 }
             }
 
-            send(ex, 404, errorJson(
-                    "API route not found",
-                    "ApiRouteNotFoundException"));
+            throw new ApiRouteNotFoundException(
+                    "API route not found: " + method + " " + path);
         } catch (UMRateException e) {
             send(ex, e.getHttpStatus(),
                     errorJson(
@@ -1328,7 +1321,21 @@ public class ApiServer {
                 + "}";
     }
 
-    private Review findReview(String reviewId) {
+    /**
+     * A new cafe, study spot or party shows its location and description on its page
+     * as facts, saved in details.txt like the facts of the sample listings.
+     */
+    private static void addPlaceFacts(RateableItem item, String location, String description) {
+        if (location != null && !location.trim().isEmpty()) {
+            item.addFact("Location", location);
+        }
+        if (description != null && !description.trim().isEmpty()) {
+            item.addFact("About", description);
+        }
+    }
+
+    private Review findReview(String reviewId)
+            throws ReviewNotFoundException {
         Review[] allReviews = reviews.getReviews();
         for (int i = 0; i < reviews.getReviewCount(); i++) {
             if (allReviews[i] != null
@@ -1336,7 +1343,7 @@ public class ApiServer {
                 return allReviews[i];
             }
         }
-        return null;
+        throw new ReviewNotFoundException("Review not found: " + reviewId);
     }
 
     private Review[] adminReviewQueue() {
