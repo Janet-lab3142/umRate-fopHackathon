@@ -1,5 +1,8 @@
 package umrate.manager;
 
+import umrate.exception.InvalidInputException;
+import umrate.exception.InvalidPasswordException;
+
 import umrate.exception.DuplicateUserException;
 import umrate.exception.InvalidLoginException;
 import umrate.exception.InvalidMatricException;
@@ -41,10 +44,12 @@ public class UserManager {
      * New users are always Students; Admins are added by hand in users.txt.
      */
     public User register(String matricNo, String name, String password)
-            throws InvalidMatricException, DuplicateUserException, StorageFullException {
+            throws InvalidMatricException, DuplicateUserException, StorageFullException,
+                   InvalidInputException, InvalidPasswordException {
         if (!isValidMatric(matricNo)) {
             throw new InvalidMatricException();
         }
+        checkNewAccount(name, password);
 
         if (findByMatric(matricNo) != null) {
             throw new DuplicateUserException();
@@ -63,6 +68,19 @@ public class UserManager {
         users[userCount] = student;
         userCount++;
         return student;
+    }
+
+    public static final int MIN_PASSWORD = 8;
+
+    /** Sign-up rules for the name and password, checked before the email code is sent and again on register. */
+    public static void checkNewAccount(String name, String password)
+            throws InvalidInputException, InvalidPasswordException {
+        if (name == null || name.trim().isEmpty()) {
+            throw new InvalidInputException("Enter your name");
+        }
+        if (password == null || password.length() < MIN_PASSWORD) {
+            throw new InvalidPasswordException();
+        }
     }
 
     /** Returns the user, or throws InvalidLoginException for an unknown matric no. or wrong password. */

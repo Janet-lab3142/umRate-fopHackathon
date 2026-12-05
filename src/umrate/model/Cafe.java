@@ -23,15 +23,33 @@ public class Cafe extends RateableItem {
         return location;
     }
 
+    @Override
     public String getCategory() {
         return "CAFE";
     }
 
+    @Override
     public String[] getCriteria() {
         return new String[] { "Taste", "Price", "Hygiene", "Environment" };
     }
 
 
+    @Override
+    public String[] getFilters() {
+        return new String[] { "top", "cheap", "aircon", "late" };
+    }
+
+    /** Highly rated from the reviews; under RM10, air-con and open late are tags in details.txt. */
+    @Override
+    public boolean matchesFilter(String filter, double[] criteriaAvg, double overall,
+                                 int reviewCount, double trendChange) {
+        if ("top".equals(filter)) {
+            return reviewCount > 0 && overall >= 3.8;
+        }
+        return super.matchesFilter(filter, criteriaAvg, overall, reviewCount, trendChange);
+    }
+
+    @Override
     public String toFileLine() {
         // Save the cafe fields in the order expected by FileHandler.
         return "CAFE|" + id + "|" + safeField(name) + "|"

@@ -22,10 +22,12 @@ public class StudentParty extends RateableItem {
         return description;
     }
 
+    @Override
     public String getCategory() {
         return "PARTY";
     }
 
+    @Override
     public String[] getCriteria() {
         return new String[]{"Promises kept", "Transparency", "Activities", "Responsiveness"};
     }
@@ -33,6 +35,7 @@ public class StudentParty extends RateableItem {
     /**
      * R5: same as the parent, but only reviews from currentSemester count.
      */
+    @Override
     public void checkCanRate(String matricNo, Review[] reviews, int reviewCount, String currentSemester)
             throws DuplicateRatingException {
         // A student may review this party again in a different semester.
@@ -50,11 +53,31 @@ public class StudentParty extends RateableItem {
     /**
      * R6: never show who wrote a party review. The matric no. is still stored, to stop duplicates.
      */
+    @Override
     public String getReviewerDisplayName(String studentName) {
         // Party reviews never reveal the reviewer's real name.
         return "Anonymous";
     }
 
+    @Override
+    public String[] getFilters() {
+        return new String[] { "improving", "promises" };
+    }
+
+    /** Improving = this semester scores higher than the first semester it was rated; keeps promises from the reviews. */
+    @Override
+    public boolean matchesFilter(String filter, double[] criteriaAvg, double overall,
+                                 int reviewCount, double trendChange) {
+        if ("improving".equals(filter)) {
+            return trendChange > 0;
+        }
+        if ("promises".equals(filter)) {
+            return reviewCount > 0 && criteriaAvg[0] >= 3.5;
+        }
+        return super.matchesFilter(filter, criteriaAvg, overall, reviewCount, trendChange);
+    }
+
+    @Override
     public String toFileLine() {
         // Replace characters that would break the TXT record format.
         String safeName = safeField(name);

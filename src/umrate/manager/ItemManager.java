@@ -1,5 +1,7 @@
 package umrate.manager;
 
+import umrate.exception.InvalidInputException;
+
 import umrate.exception.ItemNotFoundException;
 import umrate.exception.StorageFullException;
 import umrate.exception.UnauthorizedActionException;
@@ -37,12 +39,19 @@ public class ItemManager {
      * R10: only an Admin may add an item.
      */
     public void addItem(RateableItem item, User actor)
-            throws UnauthorizedActionException, StorageFullException {
+            throws UnauthorizedActionException, StorageFullException, InvalidInputException {
         if (actor == null || !actor.canManage()) {
             throw new UnauthorizedActionException("Only an Admin can add items.");
         }
         if (item == null) {
             throw new IllegalArgumentException("Item is required");
+        }
+        if (item.getName() == null || item.getName().trim().isEmpty()) {
+            throw new InvalidInputException("Give the new listing a name");
+        }
+        if (item instanceof Course
+                && (((Course) item).getCode() == null || !((Course) item).getCode().matches("[A-Za-z]{3,4}\\d{4}"))) {
+            throw new InvalidInputException("Start a course with its code, for example WIA2005 Algorithm Design");
         }
         if (itemCount >= MAX_ITEMS) {
             throw new StorageFullException("Item storage is full.");
@@ -141,63 +150,41 @@ public class ItemManager {
     //case-insensitive and return an exact length array
     /** Items whose name (or course code) contains the query, ignoring case. Same exact-length rule. */
     public RateableItem[] search(String query) {
-
-        if (query == null){
+        String keyword = query == null ? "" : query.trim().toLowerCase();
+        if (keyword.isEmpty()) {
             return new RateableItem[0];
         }
 
-        String keyword = query.trim().toLowerCase();
-
-        if (keyword.isEmpty()){
-            return new RateableItem[0];
-        }
-
+        // count matching items
         int count = 0;
-
-        //count matching items
         for (int i = 0; i < itemCount; i++) {
-
-            boolean matched = items[i].getName().toLowerCase().contains(keyword);
-
-            //courses searched by course code
-            if (!matched && items[i] instanceof Course) {
-                Course course = (Course) items[i];
-
-                matched = course.getCode()
-                        .toLowerCase()
-                        .contains(keyword);
-            }
-
-            if (matched) {
+            if (matches(items[i], keyword)) {
                 count++;
             }
         }
 
-        //copy matching items
+        // copy matching items
         RateableItem[] result = new RateableItem[count];
         int index = 0;
-
         for (int i = 0; i < itemCount; i++) {
-
-            boolean matched = items[i].getName()
-                    .toLowerCase()
-                    .contains(keyword);
-
-            if (!matched && items[i] instanceof Course) {
-                Course course = (Course) items[i];
-
-                matched = course.getCode()
-                        .toLowerCase()
-                        .contains(keyword);
-            }
-
-            if (matched) {
+            if (matches(items[i], keyword)) {
                 result[index] = items[i];
                 index++;
             }
         }
-
         return result;
+    }
+
+    /** Name, course code ("WIX1002 Fundamentals ..."), or any fact such as the location or opening hours. */
+    private static boolean matches(RateableItem item, String keyword) {
+        String text = item.getName();
+        if (item instanceof Course) {
+            text = ((Course) item).getCode() + " " + text;
+        }
+        for (int i = 0; i < item.getFactCount(); i++) {
+            text += " " + item.getFactValues()[i];
+        }
+        return text.toLowerCase().contains(keyword);
     }
 
     //sorting highest average rating first using bubble sort

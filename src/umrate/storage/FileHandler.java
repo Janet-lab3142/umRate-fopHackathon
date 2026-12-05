@@ -48,6 +48,7 @@ public class FileHandler {
     public static final String SUGGESTIONS = DATA_DIR + "suggestions.txt";
     public static final String CONFIG = DATA_DIR + "config.txt";
     public static final String PHOTOS_DIR = DATA_DIR + "photos/";
+    public static final String DETAILS = DATA_DIR + "details.txt";
 
     // ---------- users.txt: ROLE|matricNo|name|passwordHash ----------
 
@@ -71,8 +72,8 @@ public class FileHandler {
     public User parseUser(String line, int lineNumber) throws DataFileException {
         String[] fields = line.split("\\|", -1);
 
-        if (fields.length != 4) {
-            throw dataError(USERS, lineNumber, "expected 4 fields");
+        if (fields.length != 4 && fields.length != 5) {
+            throw dataError(USERS, lineNumber, "expected 4 or 5 fields");
         }
 
         String role = fields[0].trim().toUpperCase();
@@ -82,11 +83,17 @@ public class FileHandler {
             throw dataError(USERS, lineNumber, "matric number must contain exactly 8 digits");
         }
 
+        User user = null;
         if ("STUDENT".equals(role)) {
-            return new Student(matricNo, fields[2], fields[3]);
+            user = new Student(matricNo, fields[2], fields[3]);
+        } else if ("ADMIN".equals(role)) {
+            user = new Admin(matricNo, fields[2], fields[3]);
         }
-        if ("ADMIN".equals(role)) {
-            return new Admin(matricNo, fields[2], fields[3]);
+        if (user != null) {
+            if (fields.length == 5) {
+                user.setEmail(fields[4]);   // the optional 5th field
+            }
+            return user;
         }
 
         throw dataError(USERS, lineNumber, "unknown user role: " + fields[0]);
@@ -177,6 +184,66 @@ public class FileHandler {
             for (int i = 0; i < items.getItemCount(); i++) {
                 if (records[i] != null) {
                     writer.write(records[i].toFileLine());
+                    writer.newLine();
+                }
+            }
+        }
+    }
+
+    // ---------- details.txt: itemId|PHOTO|key, itemId|FACT|label|value, itemId|TAG|tag ----------
+
+    /** Call after loadItems: adds each item's photo, facts (price, opening hours ...) and tags (aircon, late ...). */
+    public void loadDetails(ItemManager items) throws IOException {
+        String[] lines = readLines(DETAILS);
+
+        for (int i = 0; i < lines.length; i++) {
+            if (lines[i].trim().isEmpty()) {
+                continue;
+            }
+            String[] fields = lines[i].split("\\|", -1);
+            try {
+                if (fields.length < 3) {
+                    throw dataError(DETAILS, i + 1, "expected at least 3 fields");
+                }
+                RateableItem item = items.findById(fields[0].trim());
+                String kind = fields[1].trim().toUpperCase();
+
+                if ("PHOTO".equals(kind)) {
+                    item.setPhoto(fields[2]);
+                } else if ("TAG".equals(kind)) {
+                    item.addTag(fields[2]);
+                } else if ("FACT".equals(kind) && fields.length == 4) {
+                    item.addFact(fields[2], fields[3]);
+                } else {
+                    throw dataError(DETAILS, i + 1, "unknown detail line");
+                }
+            } catch (UMRateException e) {
+                printWarning(e);
+            }
+        }
+    }
+
+    public void saveDetails(ItemManager items) throws IOException {
+        RateableItem[] records = items.getItems();
+        ensureParentDirectory(DETAILS);
+
+        try (BufferedWriter writer = newWriter(DETAILS)) {
+            for (int i = 0; i < items.getItemCount(); i++) {
+                RateableItem item = records[i];
+                if (item == null) {
+                    continue;
+                }
+                if (!item.getPhoto().isEmpty()) {
+                    writer.write(item.getId() + "|PHOTO|" + safeField(item.getPhoto()));
+                    writer.newLine();
+                }
+                for (int f = 0; f < item.getFactCount(); f++) {
+                    writer.write(item.getId() + "|FACT|" + safeField(item.getFactKeys()[f]) + "|"
+                            + safeField(item.getFactValues()[f]));
+                    writer.newLine();
+                }
+                for (int t = 0; t < item.getTagCount(); t++) {
+                    writer.write(item.getId() + "|TAG|" + safeField(item.getTags()[t]));
                     writer.newLine();
                 }
             }

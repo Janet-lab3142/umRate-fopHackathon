@@ -41,3 +41,5 @@ R0040|P002|23100035|2026/2027-S1|4|5|3|5|VISIBLE|2026-11-19||They post a monthly
 R0041|P002|23100036|2026/2027-S1|4|3|3|4|VISIBLE|2026-11-07||Fast replies on Instagram. Their events are a bit boring.
 R0042|P003|23100035|2026/2027-S1|2|3|4|2|VISIBLE|2026-11-15||The printing discount they promised never happened. The exam food drive was nice though.
 R0043|P003|23100036|2026/2027-S1|2|2|3|3|VISIBLE|2026-11-04||I emailed about the bus issue in September and got a reply in November.
+R0044|P002|23100037|2025/2026-S2|3|3|3|3|VISIBLE|2026-03-20||Ran a few good events, but we heard little about the promises from their campaign.
+R0045|P003|23100038|2025/2026-S2|3|3|3|3|VISIBLE|2026-03-25||Replies to emails were slow, but the welcome week they organised went well.

@@ -1,6 +1,6 @@
 # UM-Rate Frontend Interaction Spec (machine-readable)
 
-Source of truth: `web/index.html` (byte-identical to `um-rate-prototype.html`). Single file; all JS is inline in one `<script>`.
+Source of truth: `web/index.html`. Single file; all JS is inline in one `<script>`.
 Backend contract source: `src/umrate/api/ApiServer.java` (route comment block), `src/umrate/exception/*.java`, `src/umrate/ai/AIService.java`.
 Current state: frontend runs on in-memory sample data in the global `state` object. Every row marked `BACKEND` below is where a `fetch()` must replace a direct `state` mutation.
 

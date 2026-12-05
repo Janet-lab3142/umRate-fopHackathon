@@ -73,6 +73,85 @@ public abstract class RateableItem {
         return studentName; //regular items show the reviewer's real name.
     }
 
+    // ---------- details.txt: photo, facts and tags shown on the item page ----------
+
+    public static final int MAX_FACTS = 6;
+    public static final int MAX_TAGS = 6;
+
+    protected String photo = "";                         // key of a photo in web/img, e.g. f4
+    protected String[] factKeys = new String[MAX_FACTS];  // e.g. Price, Open
+    protected String[] factValues = new String[MAX_FACTS];
+    protected int factCount = 0;
+    protected String[] tags = new String[MAX_TAGS];       // e.g. aircon, late, cheap
+    protected int tagCount = 0;
+
+    public String getPhoto() {
+        return photo;
+    }
+
+    public void setPhoto(String photo) {
+        this.photo = photo == null ? "" : photo.trim();
+    }
+
+    public void addFact(String key, String value) {
+        if (factCount < MAX_FACTS && key != null && value != null) {
+            factKeys[factCount] = key.trim();
+            factValues[factCount] = value.trim();
+            factCount++;
+        }
+    }
+
+    public void addTag(String tag) {
+        if (tagCount < MAX_TAGS && tag != null && !tag.trim().isEmpty() && !hasTag(tag)) {
+            tags[tagCount] = tag.trim().toLowerCase();
+            tagCount++;
+        }
+    }
+
+    public boolean hasTag(String tag) {
+        for (int i = 0; i < tagCount; i++) {
+            if (tags[i].equalsIgnoreCase(tag)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public String[] getFactKeys() {
+        return factKeys;
+    }
+
+    public String[] getFactValues() {
+        return factValues;
+    }
+
+    public int getFactCount() {
+        return factCount;
+    }
+
+    public String[] getTags() {
+        return tags;
+    }
+
+    public int getTagCount() {
+        return tagCount;
+    }
+
+    /** The quick filters shown on this category's page, e.g. "cheap", "late". Each subclass has its own. */
+    public abstract String[] getFilters();
+
+    /**
+     * Does this item pass one quick filter? Each subclass decides with its own rules
+     * (polymorphism): a cafe looks at price and air-con, a study spot at quietness and sockets.
+     * criteriaAvg and overall come from ReviewManager; reviewCount 0 means nothing to judge yet.
+     * trendChange = latest semester score minus the first one (0 with fewer than 2 semesters).
+     * Default: the filter is a tag stored in details.txt.
+     */
+    public boolean matchesFilter(String filter, double[] criteriaAvg, double overall,
+                                 int reviewCount, double trendChange) {
+        return hasTag(filter);
+    }
+
     /**
      * One line of items.txt, fields separated by |.
      * Each subclass writes its own extra fields, e.g.

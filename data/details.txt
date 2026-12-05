@@ -1,0 +1,38 @@
+F001|PHOTO|f4
+F001|FACT|Price|RM5 to RM10
+F001|FACT|Busiest|12 to 1 pm
+F001|FACT|Open|7:30 am to 4 pm
+F001|TAG|cheap
+F002|PHOTO|f2
+F002|FACT|Price|RM6 to RM12
+F002|FACT|Busiest|10 pm to midnight
+F002|FACT|Open|7 am to 1 am
+F002|TAG|late
+F003|PHOTO|f1
+F003|FACT|Price|RM5 to RM9
+F003|FACT|Busiest|12 to 1 pm
+F003|FACT|Open|7 am to 9 pm
+F003|TAG|cheap
+F004|FACT|Price|RM7 to RM15
+F004|FACT|Busiest|1 to 2 pm
+F004|FACT|Open|8 am to 10 pm
+F004|TAG|aircon
+S001|PHOTO|s3
+S001|FACT|Open|8 am to 10 pm
+S001|FACT|Sockets|Along the walls
+S001|FACT|Full by|10 am in exam weeks
+S002|PHOTO|s2
+S002|FACT|Open|8 am to 11 pm
+S002|FACT|Has|3D printers, whiteboards
+S002|FACT|Fits|Groups of 6
+S002|TAG|late
+S003|PHOTO|s1
+S003|FACT|Open|8 am to 5 pm
+S003|FACT|Sockets|Very few
+S003|FACT|Seats|Usually free
+P001|FACT|Rated since|2025/26-S1
+P001|FACT|Name|Fictional, for demo
+P002|FACT|Rated since|2025/26-S1
+P002|FACT|Name|Fictional, for demo
+P003|FACT|Rated since|2025/26-S2
+P003|FACT|Name|Fictional, for demo

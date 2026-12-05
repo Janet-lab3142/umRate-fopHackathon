@@ -114,6 +114,9 @@ public class ApiServer {
                     throw new InvalidMatricException();
                 }
                 checkOwnSiswamail(matricNo, email);
+                UserManager.checkNewAccount(
+                        JsonUtil.getString(body, "name"),
+                        JsonUtil.getString(body, "password"));
                 if (users.findByMatric(matricNo.trim()) != null) {
                     throw new DuplicateUserException();
                 }
@@ -137,7 +140,8 @@ public class ApiServer {
                 checkOwnSiswamail(matricNo, email);
                 otps.verify(email, otp);
 
-                users.register(matricNo, name, password);
+                User created = users.register(matricNo, name, password);
+                created.setEmail(email);
                 files.saveUsers(users);
                 otps.consume(email);
 
@@ -188,32 +192,38 @@ public class ApiServer {
                     result = new RateableItem[items.getItemCount()];
                     System.arraycopy(
                             items.getItems(), 0, result, 0, result.length);
-
-                    // Guests must not see party listings.
-                    if (user == null) {
-                        result = withoutParties(result);
-                    }
+                    // Guests get the party names only: itemListJson hides their scores (R16).
                 }
 
                 if ("rating".equalsIgnoreCase(sort)) {
                     items.sortByRating(result, reviews);
                 }
 
-                send(ex, 200, itemListJson(result));
+                send(ex, 200, itemListJson(result, user));
                 return;
             }
 
             if ("GET".equals(method) && "/api/search".equals(path)) {
                 User user = optionalUser(ex);
                 String query = queryParam(ex, "q");
-                RateableItem[] result = items.search(query);
+                RateableItem[] found = items.search(query);
+                Review[] foundReviews = reviews.searchReviews(query, found);
+                int hidden = 0;
 
-                // Guests must not see party listings in search results.
+                // Guests must not see party listings or party reviews in search results (R16).
+                RateableItem[] result = found;
                 if (user == null) {
-                    result = withoutParties(result);
+                    result = withoutParties(found);
+                    hidden = found.length - result.length;
+                    Review[] open = withoutPartyReviews(foundReviews);
+                    hidden += foundReviews.length - open.length;
+                    foundReviews = open;
                 }
+                items.sortByRating(result, reviews);
 
-                send(ex, 200, itemListJson(result));
+                send(ex, 200, "{\"items\":" + itemListJson(result, user)
+                        + ",\"reviews\":" + reviewArrayJson(foundReviews, user)
+                        + ",\"hiddenParties\":" + hidden + "}");
                 return;
             }
 
@@ -576,10 +586,19 @@ public class ApiServer {
                     RateableItem newItem;
 
                     if ("COURSE".equals(category)) {
+                        // "WIA2005 Algorithm Design": the first word is the code when no code is sent.
+                        String code = JsonUtil.getString(body, "code");
+                        String title = JsonUtil.getString(body, "name");
+                        if ((code == null || code.trim().isEmpty()) && title != null) {
+                            String trimmed = title.trim();
+                            int space = trimmed.indexOf(' ');
+                            code = space < 0 ? trimmed : trimmed.substring(0, space);
+                            title = space < 0 ? "" : trimmed.substring(space + 1).trim();
+                        }
                         newItem = new Course(
                                 id,
-                                JsonUtil.getString(body, "code"),
-                                JsonUtil.getString(body, "name"),
+                                code == null ? "" : code.trim().toUpperCase(),
+                                title,
                                 JsonUtil.getString(body, "faculty"),
                                 JsonUtil.getString(body, "department"),
                                 parseBodyInt(body, "credits"));
@@ -607,6 +626,7 @@ public class ApiServer {
 
                     items.addItem(newItem, admin);
                     files.saveItems(items);
+                    files.saveDetails(items);
 
                     send(ex, 200, "{"
                             + "\"ok\":true,"
@@ -625,6 +645,7 @@ public class ApiServer {
                         item.setName(
                                 JsonUtil.getString(body, "name"));
                         files.saveItems(items);
+                    files.saveDetails(items);
 
                         send(ex, 200, "{\"ok\":true}");
                         return;
@@ -633,6 +654,7 @@ public class ApiServer {
                     if ("DELETE".equals(method) && !id.isEmpty()) {
                         items.deleteItem(id, admin);
                         files.saveItems(items);
+                    files.saveDetails(items);
 
                         send(ex, 200, "{\"ok\":true}");
                         return;
@@ -1017,7 +1039,13 @@ public class ApiServer {
         return result;
     }
 
-    private String itemListJson(RateableItem[] list) {
+    /**
+     * Items with everything the pages show, all worked out here in Java: overall score (polymorphic
+     * calculateOverallScore), criteria averages, star distribution, score by semester, which quick
+     * filters each item passes (polymorphic matchesFilter), plus the photo, facts and tags from details.txt.
+     * Guests get parties as names only ("locked"), because party ratings are for UM students (R16).
+     */
+    private String itemListJson(RateableItem[] list, User viewer) {
         StringBuilder result = new StringBuilder("[");
 
         for (int i = 0; i < list.length; i++) {
@@ -1026,32 +1054,113 @@ public class ApiServer {
             }
 
             RateableItem item = list[i];
+            boolean locked = viewer == null && "PARTY".equals(item.getCategory());
+            int reviewCount = locked ? 0 : reviews.reviewsForItem(item.getId(), true).length;
+            double[] criteria = locked ? new double[4] : reviews.criteriaAverages(item);
+            double overall = locked ? 0.0 : reviews.overallAverage(item);
+            String[] semesters = locked ? new String[0] : reviews.ratedSemesters(item);
+            double[] semesterScores = reviews.semesterScores(item, semesters);
+            double trendChange = semesters.length >= 2
+                    ? semesterScores[semesters.length - 1] - semesterScores[0] : 0.0;
+
             result.append("{")
                     .append(JsonUtil.field("id", item.getId())).append(',')
                     .append(JsonUtil.field("name", item.getName())).append(',')
-                    .append(JsonUtil.field(
-                            "category", item.getCategory())).append(',')
-                    .append(JsonUtil.field(
-                            "code",
-                            item instanceof Course
-                                    ? ((Course) item).getCode()
-                                    : "")).append(',')
-                    .append(JsonUtil.field(
-                            "avgScore",
-                            reviews.overallAverage(item))).append(',')
-                    .append("\"criteriaAvg\":")
-                    .append(doubleArrayJson(
-                            reviews.criteriaAverages(item))).append(',')
+                    .append(JsonUtil.field("category", item.getCategory())).append(',')
+                    .append("\"locked\":").append(locked).append(',')
+                    .append(JsonUtil.field("photo", item.getPhoto())).append(',')
+                    .append(JsonUtil.field("avgScore", overall)).append(',')
+                    .append("\"criteriaAvg\":").append(doubleArrayJson(criteria)).append(',')
                     .append("\"distribution\":")
-                    .append(intArrayJson(
-                            reviews.distribution(item))).append(',')
-                    .append("\"reviewCount\":")
-                    .append(reviews.reviewsForItem(
-                            item.getId(), true).length)
-                    .append("}");
+                    .append(intArrayJson(locked ? new int[5] : reviews.distribution(item))).append(',')
+                    .append("\"reviewCount\":").append(reviewCount).append(',');
+
+            if (item instanceof Course) {
+                Course course = (Course) item;
+                result.append(JsonUtil.field("code", course.getCode())).append(',')
+                        .append(JsonUtil.field("faculty", course.getFaculty())).append(',')
+                        .append("\"departments\":").append(course.isForAllDepartments()
+                                ? "\"ALL\"" : stringArrayJson(course.getDepartments(), course.getDepartments().length))
+                        .append(',')
+                        .append("\"credits\":").append(course.getCredits()).append(',')
+                        .append("\"year\":").append(course.getYear()).append(',');
+            } else {
+                result.append(JsonUtil.field("code", "")).append(',');
+            }
+
+            // facts: [["Price","RM5 to RM10"], ...]
+            result.append("\"facts\":[");
+            for (int f = 0; f < item.getFactCount(); f++) {
+                if (f > 0) {
+                    result.append(',');
+                }
+                result.append("[\"").append(JsonUtil.escape(item.getFactKeys()[f])).append("\",\"")
+                        .append(JsonUtil.escape(item.getFactValues()[f])).append("\"]");
+            }
+            result.append("],");
+
+            // score by semester: [["2025/2026-S2",3.5], ...]
+            result.append("\"trend\":[");
+            for (int t = 0; t < semesters.length; t++) {
+                if (t > 0) {
+                    result.append(',');
+                }
+                result.append("[\"").append(JsonUtil.escape(semesters[t])).append("\",")
+                        .append(Math.round(semesterScores[t] * 100) / 100.0).append(']');
+            }
+            result.append("],");
+
+            // the quick filters this item passes, decided by the subclass
+            String[] filters = item.getFilters();
+            String[] passed = new String[filters.length];
+            int passedCount = 0;
+            for (int f = 0; f < filters.length; f++) {
+                if (!locked && item.matchesFilter(filters[f], criteria, overall, reviewCount, trendChange)) {
+                    passed[passedCount] = filters[f];
+                    passedCount++;
+                }
+            }
+            result.append("\"filters\":").append(stringArrayJson(passed, passedCount)).append("}");
         }
 
         return result.append(']').toString();
+    }
+
+    private static String stringArrayJson(String[] values, int count) {
+        StringBuilder out = new StringBuilder("[");
+        for (int i = 0; i < count; i++) {
+            if (i > 0) {
+                out.append(',');
+            }
+            out.append('"').append(JsonUtil.escape(values[i])).append('"');
+        }
+        return out.append(']').toString();
+    }
+
+    /** Search results for guests: no reviews of parties. */
+    private Review[] withoutPartyReviews(Review[] list) {
+        int count = 0;
+        for (int i = 0; i < list.length; i++) {
+            if (!isPartyReview(list[i])) {
+                count++;
+            }
+        }
+        Review[] result = new Review[count];
+        int out = 0;
+        for (int i = 0; i < list.length; i++) {
+            if (!isPartyReview(list[i])) {
+                result[out++] = list[i];
+            }
+        }
+        return result;
+    }
+
+    private boolean isPartyReview(Review review) {
+        try {
+            return "PARTY".equals(items.findById(review.getItemId()).getCategory());
+        } catch (UMRateException e) {
+            return false;
+        }
     }
 
     private String pagedReviewsJson(
@@ -1210,6 +1319,8 @@ public class ApiServer {
                 + JsonUtil.field("id", review.getId()) + ","
                 + JsonUtil.field("reviewer", reviewerName) + ","
                 + JsonUtil.field("scores", review.getScores()) + ","
+                + JsonUtil.field("overall", item == null ? 0.0
+                        : item.calculateOverallScore(review.getScores())) + ","   // polymorphic
                 + JsonUtil.field("comment", review.getComment()) + ","
                 + JsonUtil.field("date", review.getDate()) + ","
                 + "\"helpful\":"
@@ -1300,8 +1411,26 @@ public class ApiServer {
     private int parseBodyInt(String body, String name) {
         String value = JsonUtil.getString(body, name);
 
+        if (value == null) {
+            // a plain JSON number such as "credits":3 (getString only reads "quoted" values)
+            int key = body == null ? -1 : body.indexOf("\"" + name + "\"");
+            int colon = key < 0 ? -1 : body.indexOf(':', key);
+            if (colon >= 0) {
+                int start = colon + 1;
+                while (start < body.length() && body.charAt(start) == ' ') {
+                    start++;
+                }
+                int end = start;
+                while (end < body.length()
+                        && (Character.isDigit(body.charAt(end)) || (end == start && body.charAt(end) == '-'))) {
+                    end++;
+                }
+                value = body.substring(start, end);
+            }
+        }
+
         try {
-            return Integer.parseInt(value);
+            return Integer.parseInt(value == null ? "" : value.trim());
         } catch (NumberFormatException e) {
             throw new IllegalArgumentException(
                     "Invalid number for " + name);

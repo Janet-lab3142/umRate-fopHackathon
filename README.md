@@ -75,6 +75,7 @@ To send real emails, give the server a sender account (a Gmail account works):
 | `src/umrate/storage` | `FileHandler`: reads and writes every text file in `data/` |
 | `src/umrate/exception` | `UMRateException` and its subclasses (one per rule a user can break) |
 | `src/umrate/ai` | `AIService`: moderation, summary, offline fallback |
+| `src/umrate/mail` | `Mailer`: emails the 6-digit sign-up code (or prints it in demo mode) |
 | `src/umrate/api` | `ApiServer` (HTTP routes under `/api/`), `JsonUtil` |
 | `data/` | Text-file storage. `photos/` holds review photos |
 | `web/` | The frontend, served at `/` |
@@ -82,7 +83,8 @@ To send real emails, give the server a sender account (a Gmail account works):
 
 ## Design notes
 
-- **Inheritance and polymorphism.** `RateableItem` and `User` are parents with subclasses. Subclasses override `getCriteria`, `calculateOverallScore`, `checkCanRate`, `getReviewerDisplayName` and `toFileLine`, so a party can change the "one review" rule and hide the reviewer name without special cases elsewhere.
+- **Inheritance and polymorphism.** `RateableItem` and `User` are parents with subclasses. Subclasses override (`@Override`) `getCriteria`, `calculateOverallScore`, `checkCanRate`, `getReviewerDisplayName`, `getFilters`, `matchesFilter` and `toFileLine`, so a party can change the "one review" rule and hide the reviewer name, and each category has its own quick filters, without special cases elsewhere.
+- **All processing in Java.** The web page only shows what the API returns: scores, star distribution, score by semester, quick filters, ranking, search results and every rule check (each error shows the Java exception that was thrown).
 - **No `java.util` collections.** Everything is stored in plain arrays with counters (`java.util.Base64` is used for photos only, and it is not a collection).
 - **Custom exceptions.** Errors the user can cause are thrown as exceptions and turned into JSON in one place in `ApiServer`. Nothing returns `null` or `false` to mean an error.
 - **Text-file storage.** One `|`-separated line per record, loaded at start-up and saved after every change.
@@ -91,8 +93,9 @@ To send real emails, give the server a sender account (a Gmail account works):
 
 | File | Holds |
 |---|---|
-| `users.txt` | `ROLE`, matric no., name, password hash |
+| `users.txt` | `ROLE`, matric no., name, password hash, Siswamail (5th field, for accounts made on the sign-up page) |
 | `items.txt` | Courses, cafes, study spots and parties |
+| `details.txt` | Photo, facts and tags of each item: `F001\|PHOTO\|f4`, `F001\|FACT\|Price\|RM5 to RM10`, `F001\|TAG\|cheap` |
 | `reviews.txt` | Reviews with scores, status, date, optional photo and comment |
 | `votes.txt` | Helpful votes (review id, matric no.) |
 | `reports.txt` | Reports (review id, matric no., reason) |

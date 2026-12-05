@@ -19,6 +19,8 @@ import umrate.model.User;
 
 import java.util.Base64;
 
+import umrate.exception.InvalidInputException;
+
 /**
  * Keeps every review, and every "Helpful" vote (R13), in plain arrays + counters.
  * Owner: Member B.
@@ -328,6 +330,110 @@ public class ReviewManager {
         return count == 0 ? 0.0 : total / count;
     }
 
+    /** Semesters in which this item has VISIBLE reviews, oldest first (e.g. 2025/2026-S2, 2026/2027-S1). */
+    public String[] ratedSemesters(RateableItem item) {
+        String[] found = new String[reviewCount];
+        int count = 0;
+
+        for (int i = 0; i < reviewCount; i++) {
+            Review review = reviews[i];
+            if (item != null && item.getId().equals(review.getItemId())
+                    && Review.VISIBLE.equals(review.getStatus())) {
+                boolean seen = false;
+                for (int j = 0; j < count; j++) {
+                    if (found[j].equals(review.getSemester())) {
+                        seen = true;
+                        break;
+                    }
+                }
+                if (!seen) {
+                    found[count] = review.getSemester();
+                    count++;
+                }
+            }
+        }
+
+        // Bubble sort, oldest semester first ("2025/2026-S2" sorts before "2026/2027-S1").
+        for (int i = 0; i < count - 1; i++) {
+            for (int j = 0; j < count - 1 - i; j++) {
+                if (found[j].compareTo(found[j + 1]) > 0) {
+                    String temp = found[j];
+                    found[j] = found[j + 1];
+                    found[j + 1] = temp;
+                }
+            }
+        }
+
+        String[] result = new String[count];
+        for (int i = 0; i < count; i++) {
+            result[i] = found[i];
+        }
+        return result;
+    }
+
+    /** "Score by semester": average overall score of the VISIBLE reviews in each semester, same order as semesters. */
+    public double[] semesterScores(RateableItem item, String[] semesters) {
+        double[] result = new double[semesters.length];
+
+        for (int s = 0; s < semesters.length; s++) {
+            double total = 0.0;
+            int count = 0;
+            for (int i = 0; i < reviewCount; i++) {
+                Review review = reviews[i];
+                if (item.getId().equals(review.getItemId())
+                        && Review.VISIBLE.equals(review.getStatus())
+                        && semesters[s].equals(review.getSemester())) {
+                    total += item.calculateOverallScore(review.getScores());   // polymorphic
+                    count++;
+                }
+            }
+            result[s] = count == 0 ? 0.0 : total / count;
+        }
+        return result;
+    }
+
+    /**
+     * Search: VISIBLE reviews whose comment contains the keyword (ignoring case),
+     * or that belong to one of the matched items. Exact-length array.
+     */
+    public Review[] searchReviews(String query, RateableItem[] matchedItems) {
+        String keyword = query == null ? "" : query.trim().toLowerCase();
+        if (keyword.isEmpty()) {
+            return new Review[0];
+        }
+
+        int count = 0;
+        for (int i = 0; i < reviewCount; i++) {
+            if (reviewMatches(reviews[i], keyword, matchedItems)) {
+                count++;
+            }
+        }
+
+        Review[] result = new Review[count];
+        int out = 0;
+        for (int i = 0; i < reviewCount; i++) {
+            if (reviewMatches(reviews[i], keyword, matchedItems)) {
+                result[out++] = reviews[i];
+            }
+        }
+        return result;
+    }
+
+    private static boolean reviewMatches(Review review, String keyword, RateableItem[] matchedItems) {
+        if (!Review.VISIBLE.equals(review.getStatus())) {
+            return false;
+        }
+        if (review.getComment().toLowerCase().contains(keyword)) {
+            return true;
+        }
+        for (int i = 0; i < matchedItems.length; i++) {
+            if (matchedItems[i].getId().equals(review.getItemId())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** R11: how many reviews round to 5, 4, 3, 2, 1 stars: int[5], index 0 = 5 stars. */
     public int[] distribution(RateableItem item) {
         int[] result = new int[5];
@@ -427,7 +533,10 @@ public class ReviewManager {
      * it appears on the moderation desk next to the AI-flagged ones. Admin keeps it or deletes it.
      */
     public void addReport(String reviewId, String matricNo, String reason)
-            throws DuplicateReportException, StorageFullException {
+            throws DuplicateReportException, StorageFullException, InvalidInputException {
+        if (reason == null || reason.trim().isEmpty()) {
+            throw new InvalidInputException("Choose why you are reporting this review");
+        }
         for (int i = 0; i < reportCount; i++) {
             if (reportReviewIds[i].equals(reviewId)
                     && reportMatrics[i].equalsIgnoreCase(matricNo)) {

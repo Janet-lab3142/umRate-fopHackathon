@@ -669,22 +669,19 @@
         course: { label: 'Courses', one: 'Course', tag: 'How hard, how heavy and how useful, before you register.', crit: ['Difficulty', 'Workload', 'Usefulness', 'Teaching materials'],
             hint: ['How hard is the content?', 'How much work each week?', 'Useful for your degree or career?', 'Slides, notes, recordings, lab sheets'],
             neutral: { 0: ['Very easy', 'Easy', 'Moderate', 'Hard', 'Very hard'], 1: ['Very light', 'Light', 'Moderate', 'Heavy', 'Very heavy'] }, counted: [2, 3],
-            filters: [['4 stars and up', it => overall(it) >= 4], ['Lighter workload', it => it.crit[1] <= 3.5], ['Easier', it => it.crit[0] <= 3]] },
+            filters: [['4 stars and up', has('top')], ['Lighter workload', has('light')], ['Easier', has('easy')]] },
         cafe: { label: 'Food', one: 'Cafe', tag: 'Where to eat between classes, and what it costs.', crit: ['Taste', 'Price', 'Hygiene', 'Environment'],
             hint: ['', '5 = very affordable', '', 'Seats, fans or air-con, clean tables'], neutral: {}, counted: [0, 1, 2, 3],
-            filters: [['Highly rated', it => overall(it) >= 3.8], ['Under RM10', it => it.priceMax <= 10], ['Air-con', it => it.aircon], ['Open late', it => it.late]] },
+            filters: [['Highly rated', has('top')], ['Under RM10', has('cheap')], ['Air-con', has('aircon')], ['Open late', has('late')]] },
         spot: { label: 'Study spots', one: 'Study spot', tag: 'A quiet seat with a socket, before exam week finds you.', crit: ['Quietness', 'Seats', 'Sockets', 'WiFi'],
             hint: ['', '5 = easy to find a seat', '5 = plenty of sockets', ''], neutral: {}, counted: [0, 1, 2, 3],
-            filters: [['Very quiet', it => it.crit[0] >= 4.3], ['Plenty of sockets', it => it.crit[2] >= 4], ['Easy to get a seat', it => it.crit[1] >= 3.8], ['Open late', it => it.late]] },
+            filters: [['Very quiet', has('quiet')], ['Plenty of sockets', has('sockets')], ['Easy to get a seat', has('seats')], ['Open late', has('late')]] },
         party: { label: 'Parties', one: 'Student party', tag: 'What each party actually delivered, semester by semester.', crit: ['Promises kept', 'Transparency', 'Activities', 'Responsiveness'],
             hint: ['Did they deliver what they promised?', 'Do they explain decisions and spending?', 'Quality of events they ran', 'How fast they reply to students'], neutral: {}, counted: [0, 1, 2, 3], anon: true,
-            filters: [['Improving', it => it.trend && it.trend.length > 1 && it.trend.at(-1)[1] > it.trend[0][1]], ['Keeps promises', it => it.crit[0] >= 3.5]] }
+            filters: [['Improving', has('improving')], ['Keeps promises', has('promises')]] }
     };
     const STARWORD = ['Poor', 'Below average', 'Okay', 'Good', 'Excellent'];
     const SEM = '2026/2027-S1';
-    const MAX_PHOTO = 2 * 1024 * 1024;
-    const BLOCK_WORDS = ['stupid', 'idiot', 'bodoh', 'sampah', 'trash', 'babi'];
-    const FLAG_WORDS = ['corrupt', 'liar', 'penipu', 'scam', 'rasuah'];
     /* UM's 14 faculties, plus courses every student takes. Departments are filled in where we have sample courses. */
     const FACULTIES = [
         ['FASS', 'Arts & Social Sciences', []],
@@ -703,33 +700,13 @@
         ['SES', 'Sport & Exercise Sciences', []],
         ['UNI', 'University-wide', ['General studies', 'Languages']]
     ];
-    /* year comes from the course code: the first digit after the letters (WIX1002 = Year 1). Check this rule against real UM codes. */
-    function yearOf(it) { const m = it.code && it.code.match(/\d/); return m ? +m[0] : 0; }
+    function yearOf(it) { return it.year || 0; }   /* worked out by Course.getYear() in Java */
+    /* a quick filter: Java lists, for every item, the filters it passes */
+    function has(key) { return it => (it.filters || []).includes(key); }
 
     const state = {
         user: null, q: '', filter: null, fac: null, dept: null, year: 0, cq: '', pq: '', sort: 'helpful', keepSort: false, draft: null, after: null, voted: {},
-        /* catalogue facts and photos only: scores, reviews, suggestions and the moderation queue are loaded from the Java API by sync() */
-        items: [
-            {"id":"C001","cat":"course","name":"WIX1002 Fundamentals of Programming","meta":["FSKTM","ALL",5]},
-            {"id":"C002","cat":"course","name":"WIA1002 Data Structure","meta":["FSKTM","Software Engineering",5]},
-            {"id":"C003","cat":"course","name":"GIG1012 Philosophy and Current Issues","meta":["UNI","General studies",2]},
-            {"id":"C004","cat":"course","name":"WIX1003 Computer Systems and Organization","meta":["FSKTM","Computer System & Technology",3]},
-            {"id":"C005","cat":"course","name":"WID2001 Knowledge Representation and Reasoning","meta":["FSKTM","Artificial Intelligence",3]},
-            {"id":"C006","cat":"course","name":"KIE1001 Electrical Circuits","meta":["ENG","Electrical Engineering",3]},
-            {"id":"C007","cat":"course","name":"KIM1002 Engineering Mechanics","meta":["ENG","Mechanical Engineering",3]},
-            {"id":"C008","cat":"course","name":"EIA1001 Principles of Microeconomics","meta":["FPE","Economics",3]},
-            {"id":"C009","cat":"course","name":"GLT1049 Academic English","meta":["UNI","Languages",3]},
-            {"id":"F001","cat":"cafe","name":"Cafe Siswa FSKTM","photo":"f4","facts":[["Price","RM5 to RM10"],["Busiest","12 to 1 pm"],["Open","7:30 am to 4 pm"]],"priceMax":10},
-            {"id":"F002","cat":"cafe","name":"KK8 Cafe","photo":"f2","facts":[["Price","RM6 to RM12"],["Busiest","10 pm to midnight"],["Open","7 am to 1 am"]],"priceMax":12,"late":true},
-            {"id":"F003","cat":"cafe","name":"KK12 Cafe","photo":"f1","facts":[["Price","RM5 to RM9"],["Busiest","12 to 1 pm"],["Open","7 am to 9 pm"]],"priceMax":9},
-            {"id":"F004","cat":"cafe","name":"Restoran Perdanasiswa","facts":[["Price","RM7 to RM15"],["Busiest","1 to 2 pm"],["Open","8 am to 10 pm"]],"priceMax":15,"aircon":true},
-            {"id":"S001","cat":"spot","name":"Main Library, Level 2","photo":"s3","facts":[["Open","8 am to 10 pm"],["Sockets","Along the walls"],["Full by","10 am in exam weeks"]]},
-            {"id":"S002","cat":"spot","name":"UM Makerspace","photo":"s2","facts":[["Open","8 am to 11 pm"],["Has","3D printers, whiteboards"],["Fits","Groups of 6"]],"late":true},
-            {"id":"S003","cat":"spot","name":"Za'ba Memorial Library","photo":"s1","facts":[["Open","8 am to 5 pm"],["Sockets","Very few"],["Seats","Usually free"]]},
-            {"id":"P001","cat":"party","name":"Party A","facts":[["Rated since","2025/26-S1"],["Name","Fictional, for demo"]],"trend":[["2025/26-S1",2.6],["2025/26-S2",3],["2026/27-S1",3.3]]},
-            {"id":"P002","cat":"party","name":"Party B","facts":[["Rated since","2025/26-S1"],["Name","Fictional, for demo"]],"trend":[["2025/26-S1",3.5],["2025/26-S2",3.8],["2026/27-S1",3.9]]},
-            {"id":"P003","cat":"party","name":"Party C","facts":[["Rated since","2025/26-S2"],["Name","Fictional, for demo"]],"trend":[["2025/26-S2",2.9],["2026/27-S1",2.6]]}
-        ],
+        items: [],   /* filled by sync() from the Java API (items.txt + details.txt) */
         mine: [], flagged: [], suggestions: [], reported: {},
         pages: {}
     };
@@ -753,16 +730,11 @@
     function inDept(it, d) { return it.dept === 'ALL' || String(it.dept).split(';').includes(d); }
     function deptLabel(it) { return it.dept === 'ALL' ? 'All departments' : String(it.dept).split(';').join(', '); }
     function hash(s) { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; }
-    state.items.forEach(it => {
-        if (it.cat === 'course') setupCourse(it, it.meta);
-        it.crit = [0, 0, 0, 0]; it.dist = [0, 0, 0, 0, 0]; it.reviews = []; it.summary = null;
-    });
 
     /* ---------- helpers ---------- */
     function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
     function count(it) { return it.dist.reduce((a, b) => a + b, 0); }
-    function overall(it) { const c = CATS[it.cat].counted; return c.reduce((a, i) => a + it.crit[i], 0) / c.length; }
-    function reviewOverall(cat, s) { const c = CATS[cat].counted; return c.reduce((a, i) => a + (s[i] || 0), 0) / c.length; }
+    function overall(it) { return it.avg || 0; }   /* ReviewManager.overallAverage() in Java */
     function f1(n) { return (Math.round(n * 10) / 10).toFixed(1); }
     function stars(v, lg) { return `<span class="stars${lg ? ' lg' : ''}" style="--v:${v}" role="img" aria-label="${f1(v)} out of 5 stars">★★★★★</span>`; }
     function isNeutral(cat, i) { return CATS[cat].neutral[i] !== undefined; }
@@ -784,7 +756,7 @@
     <h1>Party ratings are for UM students only.</h1>
     <p>Party reviews are anonymous and are about student groups on campus, so only signed-in UM students can read them. Courses, food and study spots are open to everyone.</p>
     <div class="actions"><a class="btn" href="#login" data-after="${esc(route)}">Sign in with your matric number</a><a class="btn line" href="#home">Back home</a></div>
-    <span class="exc">NotLoggedInException</span></section></div>`;
+    </section></div>`;
     }
     function bindLocked() { const a = document.querySelector('[data-after]'); if (a) a.onclick = () => { state.after = a.dataset.after; }; }
     /* a photo is either a sample key (img/f1.jpg) or a data URL the student just uploaded */
@@ -818,7 +790,6 @@
     document.addEventListener('click', e => {
         const b = e.target.closest('[data-help]');
         if (b) {
-            if (!state.user) { toast('Log in to vote', 'Only UM students can mark reviews as helpful.', 'warn', 'NotLoggedInException'); return; }
             const { r } = findReview(b.dataset.help); if (!r) return;
             const from = r.helpful, on = !!state.voted[r.id];
             apiPost(`reviews/${r.id}/helpful`, null, on ? 'DELETE' : 'POST').then(res => {
@@ -861,7 +832,7 @@
     function fanCard(it, r) {
         return `<a class="fc k-${it.cat}" href="#item-${it.id}">
     <div class="who">${avatar(it, r)}<b>${esc(displayName(it, r))}</b></div>
-    ${stars(reviewOverall(it.cat, r.s))}
+    ${stars(r.overall || 0)}
     <p class="text">${esc(r.text)}</p>
     <span class="place">${esc(placeLabel(it))}</span>
     <span class="hf">${ICON.thumb}${r.helpful} found this helpful</span></a>`;
@@ -874,7 +845,7 @@
         const href = opts.full ? '' : ` href="#item-${it.id}"`;
         return `<${Tag} class="rv k-${it.cat}"${href}>
     <div class="who">${avatar(it, r)}<span><b>${esc(displayName(it, r))}${r.me && state.user ? '<span class="youtag">You</span>' : ''}</b>${opts.full ? `<small>${esc(r.date)} · ${esc(r.sem)}</small>` : ''}</span></div>
-    ${stars(reviewOverall(it.cat, r.s))}
+    ${stars(r.overall || 0)}
     ${src ? `<div class="ph">${photoTag(r.photo, photoAlt(r.photo, 'Photo from ' + displayName(it, r)), 'loading="lazy"')}</div>` : ''}
     ${opts.note || ''}<p class="text">${esc(r.text)}</p>
     ${opts.full ? `<div class="scores">${scores}</div>` : ''}
@@ -894,17 +865,15 @@
     document.addEventListener('click', e => {
         const b = e.target.closest('[data-report]');
         if (b) {
-            if (!state.user) { toast('Sign in to report', 'Only UM students can report reviews.', 'warn', 'NotLoggedInException'); return; }
-            if (state.reported[b.dataset.report]) { toast('Already reported', 'You reported this review before. A moderator will look at it.', 'bad', 'DuplicateReportException'); return; }
+            if (!state.user) { toast('Sign in to report', 'Only UM students can report reviews.', 'warn'); return; }
             state.reporting = state.reporting === b.dataset.report ? null : b.dataset.report; state.repReason = null; render(true); return;
         }
         const rr = e.target.closest('[data-rr]'); if (rr) { state.repReason = rr.dataset.rr; render(true); return; }
         if (e.target.closest('[data-rcancel]')) { state.reporting = null; render(true); return; }
         const send = e.target.closest('[data-rsend]');
         if (send) {
-            if (!state.repReason) { toast('Pick a reason', 'Choose why you are reporting this review.', 'bad', 'InvalidInputException'); return; }
             const { r } = findReview(send.dataset.rsend); if (!r) return;
-            apiPost(`reviews/${r.id}/report`, { reason: state.repReason }).then(() => {
+            apiPost(`reviews/${r.id}/report`, { reason: state.repReason || '' }).then(() => {
                 state.reported[r.id] = true; state.reporting = null; state.repReason = null;
                 render(true); toast('Report sent', 'A moderator will check this review. It stays visible until then.');
             }).catch(err => {
@@ -941,7 +910,7 @@
     }
     /* Pathwright-style tall card for one section */
     function sectionCard(cat) {
-        const c = CATS[cat], its = state.items.filter(i => i.cat === cat).sort((a, b) => overall(b) - overall(a));
+        const c = CATS[cat], its = state.items.filter(i => i.cat === cat).sort(byRank);
         const photo = SECTION_PHOTO[cat], total = its.reduce((a, i) => a + count(i), 0);
         const top = its[0];
         return `<a class="tc k-${cat}" href="#cat-${cat}">
@@ -1041,7 +1010,7 @@
     <div class="pills"><a class="pill" href="#search">← Search</a></div>
     <div style="display:grid;gap:12px"><span class="label">Suggest a listing</span><h1>What should we add?</h1>
       <p class="muted" style="font-size:17px">A moderator checks every suggestion before it is listed, then it shows up for everyone to rate. You can have ${MAX_WAITING_SUGGESTIONS} waiting at a time: <b style="color:var(--ink)">${left} left</b>.</p></div>
-    ${d.errs.top ? `<div class="alert bad"><b>${esc(d.errs.top.title)}</b> ${d.errs.top.html}<span class="exc">${esc(d.errs.top.exc)}</span></div>` : ''}
+    ${d.errs.top ? `<div class="alert bad"><b>${esc(d.errs.top.title)}</b> ${d.errs.top.html}${d.errs.top.exc ? `<span class="exc">${esc(d.errs.top.exc)}</span>` : ''}</div>` : ''}
     <div class="field"><label id="scatl">Section</label><div class="pills" role="radiogroup" aria-labelledby="scatl">${Object.entries(CATS).map(([k, c]) => `<button type="button" class="pill k-${k}" role="radio" data-scat="${k}" aria-checked="${d.cat === k}" aria-pressed="${d.cat === k}"><span class="dot"></span>${c.one}</button>`).join('')}</div>${d.errs.cat ? `<span class="msg">${esc(d.errs.cat)}</span>` : ''}</div>
     <div class="field ${d.errs.name ? 'err' : ''}"><label for="sname">Name</label><input id="sname" maxlength="80" value="${esc(d.name)}" placeholder="${d.cat === 'course' ? 'WIA2005 Algorithm Design and Analysis' : d.cat === 'spot' ? 'Engineering Library, Level 1' : d.cat === 'party' ? 'Party D' : 'KK3 Cafe'}" autocomplete="off"><div class="hint"><span class="msg">${d.errs.name ? esc(d.errs.name) : ''}</span><span>2 to 80 characters</span></div></div>
     <div class="field"><label for="sdet">${det[0]} <span style="font-weight:400;color:var(--muted)">(optional)</span></label><input id="sdet" maxlength="200" value="${esc(d.details)}" placeholder="${esc(det[1])}" autocomplete="off"></div>
@@ -1056,19 +1025,14 @@
         document.getElementById('sform').onsubmit = async e => {
             e.preventDefault(); keep(); d.errs = {};
             const name = d.name.trim().replace(/\s+/g, ' '), details = d.details.trim();
-            if (!d.cat) { d.errs.cat = 'Pick a section.'; render(true); toast('Pick a section', 'Choose course, cafe, study spot or party.', 'bad', 'InvalidSuggestionException'); return; }
-            if (name.length < 2 || name.length > 80) { d.errs.name = 'Write 2 to 80 characters.'; render(true); toast('Name needed', 'Write 2 to 80 characters.', 'bad', 'InvalidSuggestionException'); return; }
-            const key = norm(name), code = codeIn(name);
-            const listed = state.items.find(i => norm(nameOf(i)) === key || norm(titleOf(i)) === key || (code && i.code === code));
-            if (listed) { d.errs.top = { title: 'Already listed.', html: `<a class="link" href="#item-${listed.id}">${esc(nameOf(listed))}</a> is on UM-Rate already, so you can rate it now.`, exc: 'DuplicateSuggestionException' }; render(true); toast('Already listed', `${nameOf(listed)} is on UM-Rate already.`, 'bad', 'DuplicateSuggestionException'); return; }
             try {
-                const res = await apiPost('suggestions', { category: API_CAT[d.cat], name, details });
+                const res = await apiPost('suggestions', { category: API_CAT[d.cat] || '', name, details });
                 await sync();
                 state.sdraft = null; location.hash = 'me';
                 if (res.supporters > 1) toast('Added your name to it', `${res.supporters} students have asked for ${name}. Moderators see the most-asked first.`);
                 else toast('Sent to the moderators', 'Follow it under Your reviews.');
             } catch (err) {
-                const title = err.exception === 'TooManySuggestionsException' ? 'Limit reached.' : err.exception === 'DuplicateSuggestionException' ? 'Already there.' : 'Not sent.';
+                const title = err.exception === 'TooManySuggestionsException' ? 'Limit reached.' : err.exception === 'DuplicateSuggestionException' ? 'Already there.' : 'Check the form.';
                 d.errs.top = { title, html: esc(err.message), exc: err.exception || '' };
                 render(true); toast('Suggestion not sent', err.message, 'bad', err.exception);
             }
@@ -1325,11 +1289,11 @@
             if (fac) its = its.filter(i => i.fac === fac[0]);
             if (fac && state.dept) its = its.filter(i => inDept(i, state.dept));
             if (state.year) its = its.filter(i => yearOf(i) === state.year);
-            if (state.cq) { const t = state.cq.toLowerCase(); its = its.filter(i => i.name.toLowerCase().includes(t)); }
+            if (state.cq) { const r = searched(state.cq); its = its.filter(i => r.ids.includes(i.id)); }
         }
         const flt = c.filters.find(f => f[0] === state.filter);
         if (flt) its = its.filter(flt[1]);
-        its.sort((a, b) => overall(b) - overall(a));
+        its.sort(byRank);
         const where = cat === 'course' && state.fac ? (state.dept || facName(state.fac)) : c.label;
         const latest = allReviews().filter(p => p.it.cat === cat).sort((a, b) => Date.parse(b.r.date) - Date.parse(a.r.date));
         const filtered = state.filter || state.cq || state.year || (cat === 'course' && state.dept);
@@ -1415,15 +1379,14 @@
 
     /* ---------- search ---------- */
     function pageSearch() {
-        const t = state.q.toLowerCase();
-        const allPlaces = t ? state.items.filter(i => (nameOf(i) + ' ' + (i.facts || []).map(f => f[1]).join(' ')).toLowerCase().includes(t)) : [];
-        const allRevs = t ? allReviews().filter(p => (nameOf(p.it) + ' ' + p.r.text).toLowerCase().includes(t)) : [];
-        const places = allPlaces.filter(i => !locked(i.cat)), revs = allRevs.filter(p => !locked(p.it.cat));
-        const hidden = allPlaces.length - places.length + allRevs.length - revs.length;
+        const t = state.q.toLowerCase(), res = searched(t) || { ids: [], reviews: [], hidden: 0 };
+        const places = res.ids.map(find).filter(Boolean), revs = res.reviews.map(findReview).filter(p => p.r);
+        const allPlaces = places, allRevs = revs, hidden = res.hidden;
         return `<div class="stack"><header class="shead"><h1>Search</h1><label class="searchbox" for="q" style="max-width:680px">${ICON.search}<input id="q" type="search" placeholder="WIX1002, KK12, library, Party B" value="${esc(state.q)}" autocomplete="off" style="font-size:18px;padding:16px 0"></label>
       ${!t ? `<div class="pills">${['WIX1002', 'KK12', 'nasi lemak', 'Library', 'Party B', 'sockets'].map(w => `<button class="pill" data-q="${w}">${w}</button>`).join('')}</div>` : ''}</header>
     ${t && hidden ? `<p class="alert"><b>${hidden} party ${hidden === 1 ? 'result is' : 'results are'} hidden.</b> Party ratings are for UM students. <a class="link" href="#login" data-after="search">Sign in</a> to see them.</p>` : ''}
-    ${t ? `${places.length ? `<section><div class="head"><h2>Places and courses</h2><span class="muted">${places.length} found</span></div><div class="tiles">${places.map(p => tile(p)).join('')}</div></section>` : ''}
+    ${t && res.loading ? '<p class="muted">Searching…</p>' : ''}
+    ${t && !res.loading ? `${places.length ? `<section><div class="head"><h2>Places and courses</h2><span class="muted">${places.length} found</span></div><div class="tiles">${places.map(p => tile(p)).join('')}</div></section>` : ''}
       ${revs.length ? `<section><div class="head"><h2>Reviews</h2><span class="muted">${revs.length} found</span></div>${feed('search-' + t, revs, p => reviewCard(p.it, p.r))}</section>` : ''}
       ${!allPlaces.length && revs.length ? `<div class="suggestbar">${ICON.search}<span>Looking for a course or place called “${esc(state.q)}”? It is not listed yet.</span><button class="btn line sm" type="button" data-suggest="${esc(state.q)}">Suggest it</button></div>` : ''}
       ${!allPlaces.length && !allRevs.length ? emptyState('search', `“${esc(state.q)}” is not on UM-Rate yet.`, 'Tell the moderators and they will add it, so you can be the first to rate it.', `<button class="btn" type="button" data-suggest="${esc(state.q)}">Suggest “${esc(state.q)}”</button><button class="textbtn" type="button" data-qclear>Clear search</button>`) : ''}` : ''}</div>`;
@@ -1438,7 +1401,7 @@
 
     /* ---------- write a review ---------- */
     function pagePick() {
-        const t = state.pq.toLowerCase(), its = state.items.filter(i => !t || nameOf(i).toLowerCase().includes(t));
+        const t = state.pq.toLowerCase(), r = searched(t), its = r ? r.ids.map(find).filter(Boolean) : state.items;
         return `<div class="stack"><header class="shead"><h1>What did you try?</h1>
       <label class="searchbox" for="pq">${ICON.search}<input id="pq" type="search" placeholder="Search a course, cafe, study spot or party" value="${esc(state.pq)}" autocomplete="off"></label></header>
     ${Object.entries(CATS).map(([k, c]) => { const l = its.filter(i => i.cat === k); return l.length ? `<section><div class="head"><h2>${c.label}</h2></div><div class="tiles">${l.map(i => tile(i).replace(`href="#item-${i.id}"`, `href="#write-${i.id}"`)).join('')}</div></section>` : ''; }).join('')}</div>`;
@@ -1463,7 +1426,7 @@
         return `<form class="wform k-${it.cat}" id="wform" novalidate>
     <div class="pills"><a class="pill" href="#item-${it.id}">← ${esc(nameOf(it))}</a></div>
     <div style="display:grid;gap:10px"><span class="label">${mine ? 'Edit your review' : 'Your review'}</span><h1>${esc(titleOf(it))}</h1></div>
-    ${mine ? `<div class="alert">You already reviewed this${c.anon ? ' in ' + SEM : ''}, so you are editing that review. A second new review would be refused.<span class="exc">DuplicateRatingException</span></div>` : ''}
+    ${mine ? `<div class="alert">You already reviewed this${c.anon ? ' in ' + SEM : ''}, so you are editing that review. A second new review would be refused.</div>` : ''}
     ${c.anon ? '<p class="anon">This review will appear as “Anonymous”. You can rate this party once in ' + SEM + '. Photos are turned off for parties so nobody can be identified.</p>' : ''}
     ${d.errs.top ? `<div class="alert bad"><b>${esc(d.errs.top.title)}</b> ${esc(d.errs.top.msg)}<span class="exc">${esc(d.errs.top.exc)}</span></div>` : ''}
     <section class="panel" style="padding-block:6px">${rows}</section>${d.errs.stars ? '<p class="msg">Rate every row before publishing.</p>' : ''}
@@ -1505,8 +1468,6 @@
         if (fp) fp.onchange = () => {
             const f = fp.files[0]; if (!f) return;
             d.text = ta.value;
-            if (!/^image\/(jpeg|png)$/.test(f.type)) { toast('Not an image', 'Choose a JPG or PNG photo.', 'bad', 'InvalidImageException'); fp.value = ''; return; }
-            if (f.size > MAX_PHOTO) { toast('Photo too large', `That photo is ${(f.size / 1048576).toFixed(1)} MB. The limit is 2 MB.`, 'bad', 'PhotoTooLargeException'); fp.value = ''; return; }
             const rd = new FileReader(); rd.onload = () => { d.photo = rd.result; render(true); }; rd.readAsDataURL(f);
         };
         const np = document.getElementById('wnophoto'); if (np) np.onclick = () => { d.text = ta.value; d.photo = null; render(true); };
@@ -1516,18 +1477,6 @@
             d.errs = {};
             const comment = d.text.trim();
             const mine = myReview(it);
-            if (d.s.some(v => v < 1 || v > 5)) {
-                d.errs.stars = true;
-                render(true);
-                toast('Some rows are not rated', 'Rate every row before publishing.', 'bad', 'InvalidRatingException');
-                return;
-            }
-            if (comment.length < 10 || comment.length > 500) {
-                d.errs.text = 'Write 10 to 500 characters.';
-                render(true);
-                toast('Comment length', 'Write 10 to 500 characters.', 'bad', 'InvalidCommentException');
-                return;
-            }
             try {
                 const result = mine
                     ? await apiPost(`reviews/${mine.id}`, { scores: d.s, comment }, 'PUT')
@@ -1546,6 +1495,11 @@
                 location.hash = 'item-' + it.id;
                 toast(mine ? 'Saved' : 'Published', mine ? 'Your changes were saved.' : 'Your review was saved.');
             } catch (error) {
+                /* the rules live in Java (ReviewManager.addReview): show its answer next to the form */
+                if (error.exception === 'InvalidRatingException') d.errs.stars = true;
+                if (error.exception === 'InvalidCommentException') d.errs.text = error.message;
+                d.errs.top = { title: 'Not published.', msg: error.message, exc: error.exception || '' };
+                render(true);
                 toast('Could not save review', error.message, 'bad', error.exception);
             }
         };
@@ -1553,7 +1507,7 @@
     function pageMe() {
         const mine = state.mine.map(m => {
             const it = find(m.item); if (!it) return null;
-            const r = it.reviews.find(r => r.id === m.id) || { id: m.id, who: state.user.name, s: m.s, text: m.text, date: m.date, sem: m.sem, helpful: m.helpful || 0, photo: m.photo, me: true };
+            const r = it.reviews.find(r => r.id === m.id) || { id: m.id, who: state.user.name, s: m.s, overall: m.overall, text: m.text, date: m.date, sem: m.sem, helpful: m.helpful || 0, photo: m.photo, me: true };
             return { it, r, m };
         }).filter(Boolean);
         const admin = state.user.role === 'admin', sug = state.suggestions.filter(x => x.by.includes(state.user.matric));
@@ -1578,12 +1532,12 @@
 
     /* ---------- moderation ---------- */
     function pageAdmin() {
-        if (state.user.role !== 'admin') return `<div class="alert bad"><b>No permission.</b> Only moderators can open this page.<span class="exc">UnauthorizedActionException</span></div>`;
+        if (state.user.role !== 'admin') return `<div class="alert bad"><b>No permission.</b> Only moderators can open this page.</div>`;
         const waiting = state.suggestions.filter(x => x.status === 'WAITING').sort((a, b) => b.by.length - a.by.length);
         const from = state.addFrom && state.suggestions.find(x => x.id === state.addFrom);
         return `<div class="stack"><header class="shead"><span class="label">Semester ${SEM}</span><h1>Moderation desk</h1></header>
     <section><div class="head"><h2>To check</h2><span class="muted">${state.flagged.length} waiting</span></div>
-      ${state.flagged.length ? `<div class="masonry two">${state.flagged.map((f, i) => { const it = find(f.item); return reviewCard(it, { id: f.id, who: f.who || 'Student', s: f.s, text: f.text, photo: f.photo, date: f.date, sem: SEM, helpful: 0 }, { full: true, place: true, note: `<div class="alert warn" style="font-size:14px"><b>${f.live ? 'Reported by a student' : 'Flagged by AI'}:</b> ${esc(f.reason)}${f.live ? ' (still public)' : ''}</div>`, extra: `<span class="actions"><button class="btn line sm" data-ok="${i}">${f.live ? 'Keep' : 'Approve'}</button><button class="btn danger sm" data-rm="${i}">Delete</button></span>` }); }).join('')}</div>` : emptyState('check', 'All clear.', 'Reviews flagged by AI or reported by students will wait here.')}</section>
+      ${state.flagged.length ? `<div class="masonry two">${state.flagged.map((f, i) => { const it = find(f.item); return reviewCard(it, { id: f.id, who: f.who || 'Student', s: f.s, overall: f.overall, text: f.text, photo: f.photo, date: f.date, sem: SEM, helpful: 0 }, { full: true, place: true, note: `<div class="alert warn" style="font-size:14px"><b>${f.live ? 'Reported by a student' : 'Flagged by AI'}:</b> ${esc(f.reason)}${f.live ? ' (still public)' : ''}</div>`, extra: `<span class="actions"><button class="btn line sm" data-ok="${i}">${f.live ? 'Keep' : 'Approve'}</button><button class="btn danger sm" data-rm="${i}">Delete</button></span>` }); }).join('')}</div>` : emptyState('check', 'All clear.', 'Reviews flagged by AI or reported by students will wait here.')}</section>
     <section><div class="head"><div><h2>Suggestions</h2><p>Listings students could not find. Most-asked first.</p></div><span class="muted">${waiting.length} waiting</span></div>
       ${waiting.length ? `<div class="sglist">${waiting.map(x => sugRow(x, true)).join('')}</div>` : emptyState('check', 'No suggestions waiting.', 'When a student searches for something that is not listed, they can suggest it, and it shows up here.')}</section>
     <section id="listings"><div class="head"><h2>Listings</h2></div>
@@ -1609,17 +1563,13 @@
         if (form) form.onsubmit = async e => {
             e.preventDefault();
             const name = document.getElementById('aname').value.trim(), cat = document.getElementById('acat').value;
-            if (!name) { document.getElementById('anamef').classList.add('err'); toast('Name needed', 'Give the new listing a name.', 'bad', 'InvalidInputException'); return; }
-            const code = cat === 'course' ? codeIn(name) : '';
-            if (cat === 'course' && !code) { document.getElementById('anamef').classList.add('err'); toast('Course code needed', 'Start with the code, for example WIA2005 Algorithm Design.', 'bad', 'InvalidInputException'); return; }
             const from = state.addFrom && state.suggestions.find(x => x.id === state.addFrom);
-            const title = code ? name.replace(/^\s*[a-z]{3,4}\d{4}\s*/i, '') || name : name;
             try {
-                const res = await apiPost('admin/items', { category: API_CAT[cat], name: title, code: code || '', faculty: 'UNI', department: 'General studies', credits: 3, description: from ? from.details : '', location: from ? from.details : '' });
+                const res = await apiPost('admin/items', { category: API_CAT[cat], name, faculty: 'UNI', department: 'General studies', credits: 3, description: from ? from.details : '', location: from ? from.details : '' });
                 if (from) await apiPost('admin/suggestions/' + from.id, { action: 'added', itemId: res.id });
                 state.addFrom = null; await sync(); render(true);
                 toast('Listing added', from ? `${name} (${res.id}) is listed. The ${from.by.length === 1 ? 'student who' : from.by.length + ' students who'} asked for it can see it now.` : `${name} (${res.id}) is now listed.`);
-            } catch (err) { toast('Could not add the listing', err.message, 'bad', err.exception); }
+            } catch (err) { document.getElementById('anamef').classList.add('err'); toast('Could not add the listing', err.message, 'bad', err.exception); }
         };
         /* R17 suggestions: Add fills the listing form; Not added asks for a reason */
         document.querySelectorAll('[data-sadd]').forEach(b => b.onclick = () => { state.addFrom = b.dataset.sadd; state.rejecting = null; render(true); const f = document.getElementById('listings'); f.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' }); document.getElementById('aname').focus({ preventScroll: true }); });
@@ -1628,10 +1578,9 @@
         const snc = document.querySelector('[data-sncancel]'); if (snc) snc.onclick = () => { state.rejecting = null; render(true); };
         const sns = document.querySelector('[data-snsend]');
         if (sns) sns.onclick = async () => {
-            if (!state.rejReason) { toast('Pick a reason', 'The student sees why it was not added.', 'bad', 'InvalidSuggestionException'); return; }
             const x = state.suggestions.find(x => x.id === sns.dataset.snsend), reason = state.rejReason;
             try {
-                await apiPost('admin/suggestions/' + x.id, { action: 'rejected', reason });
+                await apiPost('admin/suggestions/' + x.id, { action: 'rejected', reason: reason || '' });
                 state.rejecting = null; state.rejReason = null; if (state.addFrom === x.id) state.addFrom = null;
                 await sync(); render(true); toast('Marked as not added', `${x.name}: ${reason}.`);
             } catch (err) { toast('Action failed', err.message, 'bad', err.exception); }
@@ -1669,9 +1618,31 @@
     const WEB_CAT = { COURSE: 'course', CAFE: 'cafe', STUDYSPOT: 'spot', PARTY: 'party' };
     const photoCache = {};
     function apiGet(route) { return apiPost(route, null, 'GET'); }
+    /* search results from Java, kept per query; null for an empty query */
+    const found = {}, asked = {};
+    function searched(q) {
+        const key = String(q || '').trim().toLowerCase();
+        if (!key) return null;
+        if (found[key]) return found[key];
+        if (!asked[key]) {
+            asked[key] = true;
+            apiGet('search?q=' + encodeURIComponent(key)).then(res => {
+                found[key] = { ids: res.items.map(x => x.id), reviews: res.reviews.map(x => x.id), hidden: res.hiddenParties || 0 };
+                delete asked[key]; renderKeepFocus();
+            }).catch(err => { delete asked[key]; toast('Search failed', err.message, 'bad', err.exception); });
+        }
+        return { ids: [], reviews: [], hidden: 0, loading: true };
+    }
+    /* re-draw after an answer arrives without losing the cursor in a search box */
+    function renderKeepFocus() {
+        const a = document.activeElement, id = a && a.id, pos = a && a.selectionStart;
+        render(true);
+        const n = id && document.getElementById(id);
+        if (n && n.focus) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) { /* not a text box */ } }
+    }
     function fmtDate(iso) { const d = new Date(String(iso) + 'T00:00:00'); return isNaN(d) ? String(iso || '') : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); }
     function reviewFromApi(x) {
-        return { id: x.id, who: x.reviewer, s: x.scores, text: x.comment, date: fmtDate(x.date), sem: x.semester, helpful: x.helpful, me: !!x.mine, hasPhoto: !!x.photo, photo: photoCache[x.id] || null, status: x.status };
+        return { id: x.id, who: x.reviewer, s: x.scores, overall: x.overall, text: x.comment, date: fmtDate(x.date), sem: x.semester, helpful: x.helpful, me: !!x.mine, hasPhoto: !!x.photo, photo: photoCache[x.id] || null, status: x.status };
     }
     function suggestionFromApi(own) {
         return x => {
@@ -1680,22 +1651,28 @@
             return { id: x.id, cat: WEB_CAT[x.category] || 'cafe', name: x.name, details: x.details, status: x.status, item: x.itemId, reason: x.reason, date: fmtDate(x.date), by };
         };
     }
-    /* a listing a moderator added through the API: no photo or facts yet */
-    function itemFromApi(x) {
+    /* "2025/2026-S2" -> "2025/26-S2" for the small trend chart */
+    function semLabel(sem) { return String(sem).replace(/^(\d{4})\/\d{2}(\d{2})/, '$1/$2'); }
+    function byRank(a, b) { return a.rank - b.rank; }   /* Java's order: ItemManager.sortByRating() */
+    /* one item from GET /api/items: everything shown is worked out in Java */
+    function itemFromApi(x, rank) {
+        let it = find(x.id);
+        if (!it) { it = { id: x.id, reviews: [], summary: null }; state.items.push(it); }
         const cat = WEB_CAT[x.category] || 'cafe';
-        const it = { id: x.id, cat, name: cat === 'course' ? `${x.code} ${x.name}` : x.name, facts: [['Added', 'By a moderator']], priceMax: 99, trend: [], reviews: [], summary: null };
-        if (cat === 'course') setupCourse(it, ['UNI', 'General studies', 3]);
-        state.items.push(it);
+        Object.assign(it, {
+            cat, name: cat === 'course' ? `${x.code} ${x.name}` : x.name, photo: x.photo || null, rank,
+            avg: x.avgScore, crit: x.criteriaAvg, dist: x.distribution, filters: x.filters || [], facts: x.facts || [],
+            trend: (x.trend || []).map(t => [semLabel(t[0]), t[1]])
+        });
+        if (cat === 'course') { it.year = x.year; setupCourse(it, [x.faculty, x.departments === 'ALL' ? 'ALL' : (x.departments || []).join(';'), x.credits]); }
         return it;
     }
     async function sync() {
-        const [items, latest] = await Promise.all([apiGet('items'), apiGet('reviews/latest?page=1&size=5000')]);
+        const [items, latest] = await Promise.all([apiGet('items?sort=rating'), apiGet('reviews/latest?page=1&size=5000')]);
         const seen = {};
-        items.forEach(x => {
-            const it = find(x.id) || itemFromApi(x); seen[x.id] = true;
-            it.crit = x.criteriaAvg || [0, 0, 0, 0]; it.dist = x.distribution || [0, 0, 0, 0, 0]; it.reviews = [];
-        });
-        state.items.forEach(it => { if (!seen[it.id]) { it.crit = [0, 0, 0, 0]; it.dist = [0, 0, 0, 0, 0]; it.reviews = []; } });   /* parties are hidden from guests */
+        items.forEach((x, i) => { itemFromApi(x, i).reviews = []; seen[x.id] = true; });
+        state.items = state.items.filter(it => seen[it.id]);   /* a moderator may have deleted one */
+        for (const k in found) delete found[k];               /* data changed: search again */
         state.voted = {}; state.reported = {};
         latest.reviews.forEach(x => {
             const it = find(x.itemId); if (!it) return;
@@ -1707,11 +1684,11 @@
         if (state.user) {
             try {
                 const mine = await apiGet('me/reviews');
-                state.mine = mine.map(x => ({ id: x.id, item: x.itemId, s: x.scores, text: x.comment, date: fmtDate(x.date), sem: x.semester, status: x.status, helpful: x.helpful, hasPhoto: !!x.photo, photo: photoCache[x.id] || null }));
+                state.mine = mine.map(x => ({ id: x.id, item: x.itemId, s: x.scores, overall: x.overall, text: x.comment, date: fmtDate(x.date), sem: x.semester, status: x.status, helpful: x.helpful, hasPhoto: !!x.photo, photo: photoCache[x.id] || null }));
                 if (state.user.role === 'admin') {
                     const [sugs, flagged] = await Promise.all([apiGet('admin/suggestions'), apiGet('admin/flagged')]);
                     state.suggestions = sugs.map(suggestionFromApi(false));
-                    state.flagged = flagged.map(x => ({ id: x.id, item: x.itemId, who: x.reviewer, s: x.scores, text: x.comment, date: fmtDate(x.date), reason: x.reason, live: x.source === 'REPORT' ? x.id : null, hasPhoto: !!x.photo, photo: photoCache[x.id] || null }));
+                    state.flagged = flagged.map(x => ({ id: x.id, item: x.itemId, who: x.reviewer, s: x.scores, overall: x.overall, text: x.comment, date: fmtDate(x.date), reason: x.reason, live: x.source === 'REPORT' ? x.id : null, hasPhoto: !!x.photo, photo: photoCache[x.id] || null }));
                 } else {
                     state.suggestions = (await apiGet('me/suggestions')).map(suggestionFromApi(true));
                 }
@@ -1910,8 +1887,8 @@
         const otpField = document.getElementById('otpField'), otpNote = document.getElementById('otpNote'), signupSubmit = document.getElementById('signupSubmit');
         let otpFor = null;   /* the email the current code was sent to */
         const otpReset = () => { otpFor = null; otpField.hidden = true; signupSubmit.textContent = 'Send code to my Siswamail'; };
-        const sendOtp = async (matric, email) => {
-            const res = await apiPost('register/otp', { matricNo: matric, email });
+        const sendOtp = async (matric, email, name, password) => {
+            const res = await apiPost('register/otp', { matricNo: matric, email, name, password });
             otpFor = email.toLowerCase(); otpField.hidden = false; signupSubmit.textContent = 'Create account';
             otpNote.textContent = res.emailed
                 ? `We sent a code to ${email}. It is valid for 10 minutes. Check Spam if you cannot see it.`
@@ -1923,7 +1900,7 @@
         signupEmailIn.oninput = () => { emailAuto = false; otpReset(); };
         signupMatricIn.oninput = () => { otpReset(); if (emailAuto) signupEmailIn.value = signupMatricIn.value.trim() ? `${signupMatricIn.value.trim()}@siswa.um.edu.my` : ''; };
         document.getElementById('otpResend').onclick = async () => {
-            try { await sendOtp(signupMatricIn.value.trim(), signupEmailIn.value.trim()); }
+            try { await sendOtp(signupMatricIn.value.trim(), signupEmailIn.value.trim(), document.getElementById('signupName').value.trim(), document.getElementById('signupPassword').value); }
             catch (error) { toast('Code not sent', error.message, 'bad', error.exception); }
         };
 
@@ -1935,31 +1912,14 @@
             const password = document.getElementById('signupPassword').value;
             const confirmPassword = document.getElementById('signupPasswordConfirm').value;
 
-            if (!/^\d{8}$/.test(matric)) {
-                toast('Invalid matric number', 'Enter exactly 8 digits.', 'bad', 'InvalidMatricException');
-                return;
-            }
-            if (!name) {
-                toast('Name required', 'Enter your name.', 'bad');
-                return;
-            }
-            if (email.toLowerCase() !== `${matric}@siswa.um.edu.my`) {
-                toast('Use your own Siswamail', `It must be ${matric}@siswa.um.edu.my (your matric no.).`, 'bad', 'InvalidEmailException');
-                return;
-            }
-            if (password.length < 8) {
-                toast('Password too short', 'Use a password with at least 8 characters.', 'bad', 'InvalidPasswordException');
-                return;
-            }
-            if (password !== confirmPassword) {
-                toast('Passwords do not match', 'Check the password confirmation.', 'bad', 'InvalidPasswordException');
+            if (password !== confirmPassword) {   /* only a typing check: the password rules are in Java */
+                toast('Passwords do not match', 'Type the same password twice.', 'bad');
                 return;
             }
 
             try {
-                if (otpFor !== email.toLowerCase()) { await sendOtp(matric, email); return; }
+                if (otpFor !== email.toLowerCase()) { await sendOtp(matric, email, name, password); return; }
                 const otp = document.getElementById('signupOtp').value.trim();
-                if (!/^\d{6}$/.test(otp)) { toast('Enter the code', 'Type the 6-digit code from your Siswamail.', 'bad', 'InvalidOtpException'); return; }
                 await apiPost('register', { matricNo: matric, name, email, password, otp });
                 const auth = await apiPost('login', { matricNo: matric, password });
                 go(auth, matric);
@@ -1975,19 +1935,14 @@
             ['mf', 'pf'].forEach(id => document.getElementById(id).classList.remove('err'));
             document.getElementById('mmsg').textContent = '';
             document.getElementById('pmsg').textContent = '';
-            if (!/^\d{8}$/.test(matric)) {
-                document.getElementById('mf').classList.add('err');
-                document.getElementById('mmsg').textContent = 'Use exactly 8 digits';
-                toast('Invalid matric number', 'Use exactly 8 digits.', 'bad', 'InvalidMatricException');
-                return;
-            }
             try {
                 const auth = await apiPost('login', { matricNo: matric, password });
                 go(auth, matric);
             } catch (error) {
-                document.getElementById('pf').classList.add('err');
-                document.getElementById('pmsg').textContent = 'Wrong matric number or password';
-                toast('Sign-in failed', error.message, 'bad', error.exception || 'InvalidLoginException');
+                const badMatric = error.exception === 'InvalidMatricException';
+                document.getElementById(badMatric ? 'mf' : 'pf').classList.add('err');
+                document.getElementById(badMatric ? 'mmsg' : 'pmsg').textContent = badMatric ? 'Use exactly 8 digits' : 'Wrong matric number or password';
+                toast('Sign-in failed', error.message, 'bad', error.exception);
             }
         };
     }
@@ -1996,13 +1951,13 @@
         return `<div class="stack"><header class="shead"><h1>Photo credits</h1><p>The main gate photo was taken by the UM-Rate team. The other sample photos come from Wikimedia Commons under free licences. Click one to see the original and its licence.</p></header>
     <section class="credits"><div class="row">${photoTag('gate', 'The Universiti Malaya main gate', 'loading="lazy"')}<span><b>The Universiti Malaya main gate</b><small>by the UM-Rate team · used on the students-only page</small></span></div>${Object.entries(PHOTOS).map(([k, p]) => `<a class="row" href="${p.url}" target="_blank" rel="noopener">${photoTag(k, p.alt, 'loading="lazy"')}<span><b>${esc(p.alt)}</b><small>by ${esc(p.by)} · ${esc(p.lic)} · Wikimedia Commons</small></span></a>`).join('')}</section></div>`;
     }
-    function notFound() { return `<div class="alert bad"><b>Not found.</b> It may have been removed by a moderator. <a class="link" href="#home">Back home</a><span class="exc">ItemNotFoundException</span></div>`; }
+    function notFound() { return `<div class="alert bad"><b>Not found.</b> It may have been removed by a moderator. <a class="link" href="#home">Back home</a></div>`; }
 
     /* ---------- router ---------- */
     function render(keepScroll) {
         const route = (location.hash || '#home').slice(1);
         const needLogin = route === 'me' || route === 'admin' || route === 'pick' || route === 'suggest' || route.startsWith('write-');
-        if (needLogin && !state.user) { state.after = route; location.hash = 'login'; toast('Sign in first', route === 'suggest' ? 'Sign in to suggest a listing, so moderators know it comes from a UM student.' : 'You need to sign in to write or manage reviews.', 'warn', 'NotLoggedInException'); return; }
+        if (needLogin && !state.user) { state.after = route; location.hash = 'login'; toast('Sign in first', route === 'suggest' ? 'Sign in to suggest a listing, so moderators know it comes from a UM student.' : 'You need to sign in to write or manage reviews.', 'warn'); return; }
         feeds = {};
         let html, bind = null;
         if (route === 'login') { html = pageLogin(); bind = bindLogin; }

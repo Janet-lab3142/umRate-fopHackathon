@@ -11,10 +11,12 @@ public class Admin extends User {
         super(matricNo, name, passwordHash);
     }
 
+    @Override
     public String getRole() {
         return "ADMIN";
     }
 
+    @Override
     public boolean canManage() {
         return true; //admin can perform moderator action
     }

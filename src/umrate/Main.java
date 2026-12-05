@@ -23,6 +23,7 @@ public class Main {
 
         files.loadUsers(users);
         files.loadItems(items);
+        files.loadDetails(items);
         files.loadReviews(reviews);
         files.loadVotes(reviews);
         files.loadReports(reviews);

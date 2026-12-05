@@ -126,6 +126,7 @@ public class Course extends RateableItem {
         return 0;
     }
 
+    @Override
     public String getCategory() {
         return "COURSE";
     }
@@ -133,6 +134,7 @@ public class Course extends RateableItem {
     /**
      * Difficulty and Workload are word scales (Very easy .. Very hard), not "better or worse".
      */
+    @Override
     public String[] getCriteria() {
         return new String[]{"Difficulty", "Workload", "Usefulness", "Teaching materials"};
     }
@@ -140,6 +142,7 @@ public class Course extends RateableItem {
     /**
      * Only Usefulness (index 2) and Teaching materials (index 3) count toward the score.
      */
+    @Override
     public double calculateOverallScore(int[] scores) {
         // Course overall scores use only Usefulness and Teaching materials.
         if (scores == null || scores.length < 4) {
@@ -148,6 +151,31 @@ public class Course extends RateableItem {
         return (scores[2] + scores[3]) / 2.0;
     }
 
+    @Override
+    public String[] getFilters() {
+        return new String[] { "top", "light", "easy" };
+    }
+
+    /** 4 stars and up (score = usefulness + materials only), lighter workload, easier content. */
+    @Override
+    public boolean matchesFilter(String filter, double[] criteriaAvg, double overall,
+                                 int reviewCount, double trendChange) {
+        if (reviewCount == 0) {
+            return false;
+        }
+        if ("top".equals(filter)) {
+            return overall >= 4.0;
+        }
+        if ("light".equals(filter)) {
+            return criteriaAvg[1] <= 3.5;   // Workload
+        }
+        if ("easy".equals(filter)) {
+            return criteriaAvg[0] <= 3.0;   // Difficulty
+        }
+        return super.matchesFilter(filter, criteriaAvg, overall, reviewCount, trendChange);
+    }
+
+    @Override
     public String toFileLine() {
         // Join the department names using the TXT format separator.
         String departmentField = "";

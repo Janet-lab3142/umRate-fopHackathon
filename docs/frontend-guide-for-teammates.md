@@ -1,6 +1,6 @@
 # UM-Rate 前端说明书（队友版）
 
-> 依据：`web/index.html`（与 `um-rate-prototype.html` 完全一样）。整个网站只有这一个文件，没有另外的 JS 或 CSS。
+> 依据：`web/index.html`。整个网站只有这一个文件，没有另外的 JS 或 CSS。
 > 现在的状态：前端用的是**假数据**（都放在 JS 的 `state` 对象里），还没有接 Java。下面每一项的"后端要做什么"，就是接上 Java 之后要替换掉的地方。
 > 标记说明：**【Java】** 表示 Java Backend 要接住；**【AI】** 表示要靠 AI Engineer（`AIService`）；**【纯前端】** 表示只是画面变化，不用接后端。
 
