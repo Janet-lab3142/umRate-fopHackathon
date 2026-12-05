@@ -100,7 +100,7 @@ public class SuggestionManager {
         Suggestion created = new Suggestion(
                 nextId(),
                 normalizedCategory,
-                normalizedName,
+                name.trim(),   // keep the student's own capitals; normalizedName is only for matching
                 details == null ? "" : details.trim(),
                 date,
                 student.getMatricNo()

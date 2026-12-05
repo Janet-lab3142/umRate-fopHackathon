@@ -1,3 +1,43 @@
 R0001|F003|22102345|2026/2027-S1|5|5|4|2|VISIBLE|2026-11-11||RM5.50 nasi lemak is unbeatable. No air-con, so skip the jacket.
 R0002|C001|22102345|2026/2027-S1|4|4|5|4|VISIBLE|2026-11-24||Lab sheets are the best preparation for the final exam. Start the project early.
 R0003|P002|22102345|2026/2027-S1|4|4|3|4|VISIBLE|2026-11-25||Their monthly updates make it easy to see what they actually did.
+R0004|C001|23100001|2026/2027-S1|4|5|5|4|VISIBLE|2026-11-18||Lab sheets will humble you, but they work. The group project took most of my weekends in weeks 10 to 13, so plan around it. Finish every lab sheet in the same week, ask questions on Teams early because replies slow down near deadlines, and split the project into classes on day one.
+R0005|C001|23100002|2026/2027-S1|3|4|5|5|VISIBLE|2026-11-09|R0005.txt|Do the past year questions, the final had very similar ones. OOP finally clicked thanks to the campus examples in the lab sheets.
+R0006|C001|23100003|2026/2027-S1|5|4|4|3|VISIBLE|2026-10-27||Watch the recordings at 1.5x and you are fine. The arrays chapter slides skip steps, so read the textbook for that part.
+R0007|C002|23100004|2026/2027-S1|5|4|5|4|VISIBLE|2026-11-20||Trees and graphs nearly ended me, but coding interviews felt easy after this course.
+R0008|C002|23100005|2026/2027-S1|4|5|5|3|VISIBLE|2026-11-02||Start the assignment the day it is released. Not one day before. The linked list one alone took me a full week.
+R0009|C003|23100006|2026/2027-S1|2|2|3|4|VISIBLE|2026-11-15||A chill subject. The debates on current issues were actually fun, and the readings are short.
+R0010|C003|23100007|2026/2027-S1|2|3|2|3|VISIBLE|2026-10-30||Easy to pass, but not much to learn for my degree.
+R0011|C004|23100008|2026/2027-S1|4|3|4|3|VISIBLE|2026-11-12||Assembly looks like an alien language at first. The lab demos save you more than the slides do.
+R0012|C004|23100009|2026/2027-S1|4|4|4|4|VISIBLE|2026-11-01||Fair workload. The final focuses on number systems and memory.
+R0013|C005|23100010|2026/2027-S1|4|3|4|4|VISIBLE|2026-11-17||Logic proofs are painful, but later AI subjects become so much easier.
+R0014|C005|23100011|2026/2027-S1|5|4|4|3|VISIBLE|2026-11-06||Form a study group before the midterm. Doing the proofs alone is rough.
+R0015|C006|23100012|2026/2027-S1|4|5|5|4|VISIBLE|2026-11-19||A lab report every single week, but you really learn circuits.
+R0016|C006|23100013|2026/2027-S1|5|4|4|3|VISIBLE|2026-11-02||Do the tutorial questions before class. It moves fast.
+R0017|C007|23100014|2026/2027-S1|4|3|4|4|VISIBLE|2026-11-14||The exam is mostly free-body diagrams. Practise those and you are safe.
+R0018|C007|23100015|2026/2027-S1|4|4|4|3|VISIBLE|2026-10-29||A fair subject. The tutorials help a lot.
+R0019|C008|23100016|2026/2027-S1|3|3|4|4|VISIBLE|2026-11-16||Supply and demand graphs everywhere, but the notes are clear.
+R0020|C008|23100017|2026/2027-S1|2|3|4|4|VISIBLE|2026-11-03|R0020.txt|The best elective for non-business students. Classes are in the FBE building, easy to find.
+R0021|C009|23100018|2026/2027-S1|2|3|4|4|VISIBLE|2026-11-12||Weekly writing tasks, but my lab reports got so much better.
+R0022|C009|23100019|2026/2027-S1|2|4|4|4|VISIBLE|2026-10-31||Not hard. Just do not leave the small assignments to the last day.
+R0023|F001|23100020|2026/2027-S1|4|5|4|3|VISIBLE|2026-11-21|R0023.txt|RM6 nasi ayam with a huge portion. The queue at noon is long though.
+R0024|F001|23100021|2026/2027-S1|3|4|4|3|VISIBLE|2026-11-14||The iced Milo here is excellent. It gets hot inside after 1 pm.
+R0025|F002|23100022|2026/2027-S1|5|4|4|4|VISIBLE|2026-11-19|R0025.txt|Roti canai at 11 pm after studying is the best feeling in UM.
+R0026|F002|23100023|2026/2027-S1|4|3|3|3|VISIBLE|2026-11-06|R0026.txt|Teh tarik is still good, but most items went up 50 sen this semester.
+R0027|F003|23100025|2026/2027-S1|4|5|4|3|VISIBLE|2026-11-20|R0027.txt|Cheap and tasty. Tapau if it is crowded at noon.
+R0028|F003|23100026|2026/2027-S1|4|4|3|3|VISIBLE|2026-11-03||Good food, but tables are not wiped often during the lunch rush.
+R0029|F004|23100027|2026/2027-S1|4|3|4|5|VISIBLE|2026-11-17||Our group project headquarters. Air-con plus big tables.
+R0030|F004|23100028|2026/2027-S1|3|3|4|4|VISIBLE|2026-11-05||Clean, but RM12 for chicken chop hurts a student wallet.
+R0031|S001|23100029|2026/2027-S1|5|3|2|4|VISIBLE|2026-11-22||So quiet you can hear people typing. Getting a socket is the real competition.
+R0032|S001|23100030|2026/2027-S1|5|3|3|5|VISIBLE|2026-11-13|R0032.txt|In finals week every seat was gone by 9:30 am. Set an alarm.
+R0033|S002|23100031|2026/2027-S1|4|4|5|4|VISIBLE|2026-11-18|R0033.txt|Our FOP group practically lived here. Sockets everywhere and nobody shushes you.
+R0034|S002|23100032|2026/2027-S1|3|4|5|5|VISIBLE|2026-11-08||The 3D printers hum all day, otherwise perfect.
+R0035|S003|23100033|2026/2027-S1|5|4|2|4|VISIBLE|2026-11-16|R0035.txt|A hidden gem. There is always a seat here, just charge your laptop first.
+R0036|S003|23100034|2026/2027-S1|4|4|3|3|VISIBLE|2026-10-28||Quiet and very cold. The WiFi drops sometimes.
+R0037|P001|23100035|2026/2027-S1|2|2|5|3|VISIBLE|2026-11-21||Great orientation, but the college WiFi they promised last year is still not here.
+R0038|P001|23100036|2026/2027-S1|3|2|4|2|VISIBLE|2026-11-10||I asked about the event budget on their page twice and got no reply.
+R0039|P001|23100037|2025/2026-S2|4|4|4|4|VISIBLE|2026-05-14||They did launch the shuttle schedule app they promised. Credit where it is due.
+R0040|P002|23100035|2026/2027-S1|4|5|3|5|VISIBLE|2026-11-19||They post a monthly tracker of what they promised and what is done. Every party should do this.
+R0041|P002|23100036|2026/2027-S1|4|3|3|4|VISIBLE|2026-11-07||Fast replies on Instagram. Their events are a bit boring.
+R0042|P003|23100035|2026/2027-S1|2|3|4|2|VISIBLE|2026-11-15||The printing discount they promised never happened. The exam food drive was nice though.
+R0043|P003|23100036|2026/2027-S1|2|2|3|3|VISIBLE|2026-11-04||I emailed about the bus issue in September and got a reply in November.

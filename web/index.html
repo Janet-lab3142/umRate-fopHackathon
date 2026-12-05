@@ -620,7 +620,7 @@
 
 <header class="top"><div class="wrap topbar"><a class="logo" href="#home" aria-label="UM-Rate home"><i></i>UM-Rate</a><nav class="navpill" id="nav" aria-label="Sections"></nav><div class="acts" id="acts"></div></div></header>
 <main class="wrap" id="app"></main>
-<footer><div class="wrap"><span><b>UM-Rate</b> · Universiti Malaya</span><span>Prototype v1.0 · sample data, not yet connected to the Java backend · <a class="link" href="#credits">Photo credits</a></span></div></footer>
+<footer><div class="wrap"><span><b>UM-Rate</b> · Universiti Malaya</span><span>Version 1.0 · <a class="link" href="#credits">Photo credits</a></span></div></footer>
 <div class="toasts" id="toasts" aria-live="polite"></div>
 
 <script>
@@ -708,123 +708,29 @@
 
     const state = {
         user: null, q: '', filter: null, fac: null, dept: null, year: 0, cq: '', pq: '', sort: 'helpful', keepSort: false, draft: null, after: null, voted: {},
+        /* catalogue facts and photos only: scores, reviews, suggestions and the moderation queue are loaded from the Java API by sync() */
         items: [
-            { id: 'C001', cat: 'course', name: 'WIX1002 Fundamentals of Programming', meta: ['FSKTM', 'ALL', 5], crit: [3.8, 4.1, 4.6, 4.3], dist: [26, 14, 5, 2, 1],
-                summary: { pros: ['Java basics taught step by step', 'Lab exercises match the final project', 'Recorded lectures every week'], cons: ['Lab deadlines pile up in weeks 8 to 12', 'Big jump in difficulty at OOP'], verdict: 'Very useful but time-heavy. Start the final project early and do every lab.' },
-                reviews: [
-                    { who: 'Nur Aisyah', s: [4, 5, 5, 4], text: 'Lab sheets will humble you, but they work. The group project took most of my weekends in weeks 10 to 13, so plan around it. Finish every lab sheet in the same week, ask questions on Teams early because replies slow down near deadlines, and split the project into classes on day one.', date: '18 Nov 2026' },
-                    { who: 'Lim Wei Jie', s: [3, 4, 5, 5], text: 'Do the past year questions, the final had very similar ones. OOP finally clicked thanks to the campus examples in the lab sheets.', date: '9 Nov 2026', photo: 'c4' },
-                    { who: 'Arvind Raj', s: [5, 4, 4, 3], text: 'Watch the recordings at 1.5x and you are fine. The arrays chapter slides skip steps, so read the textbook for that part.', date: '27 Oct 2026' } ] },
-            { id: 'C002', cat: 'course', name: 'WIA1002 Data Structure', meta: ['FSKTM', 'Software Engineering', 5], crit: [4.4, 4.3, 4.7, 3.9], dist: [15, 12, 6, 2, 1],
-                summary: { pros: ['Most useful for internship interviews', 'Clear lab sheets'], cons: ['Linked list and tree assignments are long', 'Crowded tutorials'], verdict: 'Tough but worth it. Review recursion before the semester starts.' },
-                reviews: [
-                    { who: 'Chong Mei Xin', s: [5, 4, 5, 4], text: 'Trees and graphs nearly ended me, but coding interviews felt easy after this course.', date: '20 Nov 2026' },
-                    { who: 'Haziq Iskandar', s: [4, 5, 5, 3], text: 'Start the assignment the day it is released. Not one day before. The linked list one alone took me a full week.', date: '2 Nov 2026' } ] },
-            { id: 'C003', cat: 'course', name: 'GIG1012 Philosophy and Current Issues', meta: ['UNI', 'General studies', 2], crit: [2.1, 2.6, 3.0, 3.6], dist: [9, 17, 22, 9, 4],
-                summary: { pros: ['Light workload', 'Interesting class discussions'], cons: ['Group presentation marks depend on teammates'], verdict: 'Easy credits. Pick a strong group for the presentation.' },
-                reviews: [
-                    { who: 'Siti Hajar', s: [2, 2, 3, 4], text: 'A chill subject. The debates on current issues were actually fun, and the readings are short.', date: '15 Nov 2026' },
-                    { who: 'Daniel Ong', s: [2, 3, 2, 3], text: 'Easy to pass, but not much to learn for my degree.', date: '30 Oct 2026' } ] },
-            { id: 'C004', cat: 'course', name: 'WIX1003 Computer Systems and Organization', meta: ['FSKTM', 'Computer System & Technology', 3], crit: [4.0, 3.5, 3.8, 3.4], dist: [6, 10, 9, 3, 2],
-                summary: { pros: ['Good foundation for OS and networks', 'Hands-on assembly labs'], cons: ['Some slides skip steps', 'Few practice questions'], verdict: 'Useful foundation. Form a study group for the assembly part.' },
-                reviews: [
-                    { who: 'Tan Kai Xuan', s: [4, 3, 4, 3], text: 'Assembly looks like an alien language at first. The lab demos save you more than the slides do.', date: '12 Nov 2026' },
-                    { who: 'Farah Nabila', s: [4, 4, 4, 4], text: 'Fair workload. The final focuses on number systems and memory.', date: '1 Nov 2026' } ] },
-            { id: 'C005', cat: 'course', name: 'WID2001 Knowledge Representation and Reasoning', meta: ['FSKTM', 'Artificial Intelligence', 3], crit: [4.1, 3.6, 4.2, 3.8], dist: [8, 9, 5, 2, 1],
-                summary: { pros: ['Good intro to the logic used in AI', 'Small class'], cons: ['Proofs are hard to self-study'], verdict: 'Worth it if you want to go into AI. Practise logic proofs every week.' },
-                reviews: [
-                    { who: 'Wong Jun Hao', s: [4, 3, 4, 4], text: 'Logic proofs are painful, but later AI subjects become so much easier.', date: '17 Nov 2026' },
-                    { who: 'Aina Sofia', s: [5, 4, 4, 3], text: 'Form a study group before the midterm. Doing the proofs alone is rough.', date: '6 Nov 2026' } ] },
-            { id: 'C006', cat: 'course', name: 'KIE1001 Electrical Circuits', meta: ['ENG', 'Electrical Engineering', 3], crit: [4.3, 4.4, 4.5, 3.7], dist: [11, 12, 6, 3, 1],
-                summary: { pros: ['Well-maintained lab kits', 'Used directly in later subjects'], cons: ['Weekly lab reports are long'], verdict: 'Core and heavy. Keep up with lab reports every week.' },
-                reviews: [
-                    { who: 'Muhammad Danish', s: [4, 5, 5, 4], text: 'A lab report every single week, but you really learn circuits.', date: '19 Nov 2026' },
-                    { who: 'Jasmine Tan', s: [5, 4, 4, 3], text: 'Do the tutorial questions before class. It moves fast.', date: '2 Nov 2026' } ] },
-            { id: 'C007', cat: 'course', name: 'KIM1002 Engineering Mechanics', meta: ['ENG', 'Mechanical Engineering', 3], crit: [3.9, 3.4, 4.1, 3.5], dist: [6, 9, 7, 2, 1],
-                summary: { pros: ['Clear worked examples', 'Fair final exam'], cons: ['Free-body diagrams confuse many first-years'], verdict: 'Manageable if you practise problems every week.' },
-                reviews: [
-                    { who: 'Hafiz Azman', s: [4, 3, 4, 4], text: 'The exam is mostly free-body diagrams. Practise those and you are safe.', date: '14 Nov 2026' },
-                    { who: 'Chloe Lim', s: [4, 4, 4, 3], text: 'A fair subject. The tutorials help a lot.', date: '29 Oct 2026' } ] },
-            { id: 'C008', cat: 'course', name: 'EIA1001 Principles of Microeconomics', meta: ['FPE', 'Economics', 3], crit: [2.6, 2.9, 4.0, 3.9], dist: [10, 14, 8, 2, 1],
-                summary: { pros: ['Easy to relate to daily life', 'Good notes'], cons: ['Many graphs to remember'], verdict: 'A friendly first economics course. Learn the graphs early.' },
-                reviews: [
-                    { who: 'Nurul Izzah', s: [3, 3, 4, 4], text: 'Supply and demand graphs everywhere, but the notes are clear.', date: '16 Nov 2026' },
-                    { who: 'Kelvin Chua', s: [2, 3, 4, 4], text: 'The best elective for non-business students. Classes are in the FBE building, easy to find.', date: '3 Nov 2026', photo: 'c2' } ] },
-            { id: 'C009', cat: 'course', name: 'GLT1049 Academic English', meta: ['UNI', 'Languages', 3], crit: [2.2, 3.3, 3.9, 4.0], dist: [9, 13, 9, 3, 1],
-                summary: { pros: ['Helps report writing in every subject', 'Small classes'], cons: ['Many small writing tasks'], verdict: 'Easy but steady work, and it helps every other subject.' },
-                reviews: [
-                    { who: 'Afiqah Hani', s: [2, 3, 4, 4], text: 'Weekly writing tasks, but my lab reports got so much better.', date: '12 Nov 2026' },
-                    { who: 'Jason Ng', s: [2, 4, 4, 4], text: 'Not hard. Just do not leave the small assignments to the last day.', date: '31 Oct 2026' } ] },
-            { id: 'F001', cat: 'cafe', name: 'Cafe Siswa FSKTM', photo: 'f4', facts: [['Price', 'RM5 to RM10'], ['Busiest', '12 to 1 pm'], ['Open', '7:30 am to 4 pm']], priceMax: 10, crit: [3.8, 4.4, 3.7, 3.2], dist: [17, 22, 11, 3, 1],
-                summary: { pros: ['Cheap rice sets around RM6', 'Next to the lecture halls'], cons: ['Very crowded 12 to 1 pm', 'Few seats with fans'], verdict: 'Best for a fast, cheap lunch between classes. Go before twelve.' },
-                reviews: [
-                    { who: 'Aiman Hakim', s: [4, 5, 4, 3], text: 'RM6 nasi ayam with a huge portion. The queue at noon is long though.', date: '21 Nov 2026', photo: 'f4' },
-                    { who: 'Grace Lee', s: [3, 4, 4, 3], text: 'The iced Milo here is excellent. It gets hot inside after 1 pm.', date: '14 Nov 2026' } ] },
-            { id: 'F002', cat: 'cafe', name: 'KK8 Cafe', photo: 'f2', facts: [['Price', 'RM6 to RM12'], ['Busiest', '10 pm to midnight'], ['Open', '7 am to 1 am']], priceMax: 12, late: true, crit: [4.2, 3.9, 3.8, 3.6], dist: [12, 13, 6, 2, 0],
-                summary: { pros: ['Best roti canai near the colleges', 'Open until 1 am'], cons: ['Prices went up this semester', 'Slow drink stall'], verdict: 'The supper spot. A little pricier than the faculty cafes.' },
-                reviews: [
-                    { who: 'Kavitha Devi', s: [5, 4, 4, 4], text: 'Roti canai at 11 pm after studying is the best feeling in UM.', date: '19 Nov 2026', photo: 'f2' },
-                    { who: 'Ryan Teoh', s: [4, 3, 3, 3], text: 'Teh tarik is still good, but most items went up 50 sen this semester.', date: '6 Nov 2026', photo: 'f3' } ] },
-            { id: 'F003', cat: 'cafe', name: 'KK12 Cafe', photo: 'f1', facts: [['Price', 'RM5 to RM9'], ['Busiest', '12 to 1 pm'], ['Open', '7 am to 9 pm']], priceMax: 9, crit: [4.3, 4.6, 3.8, 3.0], dist: [5, 5, 1, 1, 0],
-                summary: { pros: ['Cheapest nasi lemak around', 'Generous portions'], cons: ['Crowded at noon', 'No air-con'], verdict: 'Good budget lunch. Avoid twelve to one.' },
-                reviews: [
-                    { who: 'Yap Jia Hui', s: [5, 5, 4, 2], text: 'RM5.50 nasi lemak is unbeatable. No air-con, so skip the jacket.', date: '11 Nov 2026', photo: 'f1' },
-                    { who: 'Amirul Hafiz', s: [4, 5, 4, 3], text: 'Cheap and tasty. Tapau if it is crowded at noon.', date: '20 Nov 2026', photo: 'f5' },
-                    { who: 'Priya Nair', s: [4, 4, 3, 3], text: 'Good food, but tables are not wiped often during the lunch rush.', date: '3 Nov 2026' } ] },
-            { id: 'F004', cat: 'cafe', name: 'Restoran Perdanasiswa', facts: [['Price', 'RM7 to RM15'], ['Busiest', '1 to 2 pm'], ['Open', '8 am to 10 pm']], priceMax: 15, aircon: true, crit: [3.6, 3.2, 4.1, 4.3], dist: [7, 11, 8, 2, 1],
-                summary: { pros: ['Clean, with air-con', 'Big tables for groups'], cons: ['More expensive', 'Menu rarely changes'], verdict: 'Comfortable for group meetings, though not the cheapest.' },
-                reviews: [
-                    { who: 'Zul Ariff', s: [4, 3, 4, 5], text: 'Our group project headquarters. Air-con plus big tables.', date: '17 Nov 2026' },
-                    { who: 'Elaine Goh', s: [3, 3, 4, 4], text: 'Clean, but RM12 for chicken chop hurts a student wallet.', date: '5 Nov 2026' } ] },
-            { id: 'S001', cat: 'spot', name: 'Main Library, Level 2', photo: 's3', facts: [['Open', '8 am to 10 pm'], ['Sockets', 'Along the walls'], ['Full by', '10 am in exam weeks']], crit: [4.6, 3.3, 3.0, 4.2], dist: [30, 26, 10, 4, 1],
-                summary: { pros: ['Very quiet', 'Strong WiFi'], cons: ['Seats full by 10 am in exam weeks', 'Sockets only along the walls'], verdict: 'Best for focused study. Come early and bring a power bank.' },
-                reviews: [
-                    { who: 'Hannah Wong', s: [5, 3, 2, 4], text: 'So quiet you can hear people typing. Getting a socket is the real competition.', date: '22 Nov 2026' },
-                    { who: 'Faiz Rahman', s: [5, 3, 3, 5], text: 'In finals week every seat was gone by 9:30 am. Set an alarm.', date: '13 Nov 2026', photo: 's3' } ] },
-            { id: 'S002', cat: 'spot', name: 'UM Makerspace', photo: 's2', facts: [['Open', '8 am to 11 pm'], ['Has', '3D printers, whiteboards'], ['Fits', 'Groups of 6']], late: true, crit: [3.8, 4.0, 4.6, 4.4], dist: [10, 9, 4, 2, 0],
-                summary: { pros: ['A socket at every seat', 'Big tables for group work'], cons: ['Gets busy in project weeks', 'Printers can be noisy'], verdict: 'Ideal for group assignments. Come early in project weeks.' },
-                reviews: [
-                    { who: 'Isaac Lau', s: [4, 4, 5, 4], text: 'Our FOP group practically lived here. Sockets everywhere and nobody shushes you.', date: '18 Nov 2026', photo: 's2' },
-                    { who: 'Nadia Sofea', s: [3, 4, 5, 5], text: 'The 3D printers hum all day, otherwise perfect.', date: '8 Nov 2026' } ] },
-            { id: 'S003', cat: 'spot', name: "Za'ba Memorial Library", photo: 's1', facts: [['Open', '8 am to 5 pm'], ['Sockets', 'Very few'], ['Seats', 'Usually free']], crit: [4.4, 3.9, 2.8, 3.6], dist: [6, 7, 4, 2, 0],
-                summary: { pros: ['Calm atmosphere', 'Usually has free seats'], cons: ['Very few sockets', 'Closes at 5 pm'], verdict: 'A quiet backup when the main library is full.' },
-                reviews: [
-                    { who: 'Aqilah Zahra', s: [5, 4, 2, 4], text: 'A hidden gem. There is always a seat here, just charge your laptop first.', date: '16 Nov 2026', photo: 's1' },
-                    { who: 'Ben Cheah', s: [4, 4, 3, 3], text: 'Quiet and very cold. The WiFi drops sometimes.', date: '28 Oct 2026' } ] },
-            { id: 'P001', cat: 'party', name: 'Party A', facts: [['Rated since', '2025/26-S1'], ['Name', 'Fictional, for demo']], crit: [3.0, 2.7, 4.3, 2.9], dist: [14, 22, 26, 16, 10],
-                trend: [['2025/26-S1', 2.6], ['2025/26-S2', 3.0], ['2026/27-S1', 3.3]],
-                summary: { pros: ['Orientation week was well run', 'Many cultural activities'], cons: ['College WiFi promise not delivered', 'Event budget not shared'], verdict: 'Strong at events, weak at keeping promises and explaining spending.' },
-                reviews: [
-                    { s: [2, 2, 5, 3], text: 'Great orientation, but the college WiFi they promised last year is still not here.', date: '21 Nov 2026' },
-                    { s: [3, 2, 4, 2], text: 'I asked about the event budget on their page twice and got no reply.', date: '10 Nov 2026' },
-                    { s: [4, 4, 4, 4], text: 'They did launch the shuttle schedule app they promised. Credit where it is due.', date: '14 May 2026', sem: '2025/2026-S2' } ] },
-            { id: 'P002', cat: 'party', name: 'Party B', facts: [['Rated since', '2025/26-S1'], ['Name', 'Fictional, for demo']], crit: [3.9, 3.8, 3.4, 4.1], dist: [20, 24, 12, 6, 2],
-                trend: [['2025/26-S1', 3.5], ['2025/26-S2', 3.8], ['2026/27-S1', 3.9]],
-                summary: { pros: ['Monthly progress updates', 'Replies within a day'], cons: ['Fewer events', 'Some updates are vague'], verdict: 'The most transparent and responsive so far, with a quieter events calendar.' },
-                reviews: [
-                    { s: [4, 5, 3, 5], text: 'They post a monthly tracker of what they promised and what is done. Every party should do this.', date: '19 Nov 2026' },
-                    { s: [4, 3, 3, 4], text: 'Fast replies on Instagram. Their events are a bit boring.', date: '7 Nov 2026' } ] },
-            { id: 'P003', cat: 'party', name: 'Party C', facts: [['Rated since', '2025/26-S2'], ['Name', 'Fictional, for demo']], crit: [2.3, 2.8, 3.2, 2.5], dist: [4, 7, 12, 11, 7],
-                trend: [['2025/26-S2', 2.9], ['2026/27-S1', 2.6]],
-                summary: { pros: ['Useful exam-week food drive'], cons: ['Most promises not started', 'Slow to answer complaints'], verdict: 'Few promises delivered so far. Watch for progress next semester.' },
-                reviews: [
-                    { s: [2, 3, 4, 2], text: 'The printing discount they promised never happened. The exam food drive was nice though.', date: '15 Nov 2026' },
-                    { s: [2, 2, 3, 3], text: 'I emailed about the bus issue in September and got a reply in November.', date: '4 Nov 2026' } ] }
+            {"id":"C001","cat":"course","name":"WIX1002 Fundamentals of Programming","meta":["FSKTM","ALL",5]},
+            {"id":"C002","cat":"course","name":"WIA1002 Data Structure","meta":["FSKTM","Software Engineering",5]},
+            {"id":"C003","cat":"course","name":"GIG1012 Philosophy and Current Issues","meta":["UNI","General studies",2]},
+            {"id":"C004","cat":"course","name":"WIX1003 Computer Systems and Organization","meta":["FSKTM","Computer System & Technology",3]},
+            {"id":"C005","cat":"course","name":"WID2001 Knowledge Representation and Reasoning","meta":["FSKTM","Artificial Intelligence",3]},
+            {"id":"C006","cat":"course","name":"KIE1001 Electrical Circuits","meta":["ENG","Electrical Engineering",3]},
+            {"id":"C007","cat":"course","name":"KIM1002 Engineering Mechanics","meta":["ENG","Mechanical Engineering",3]},
+            {"id":"C008","cat":"course","name":"EIA1001 Principles of Microeconomics","meta":["FPE","Economics",3]},
+            {"id":"C009","cat":"course","name":"GLT1049 Academic English","meta":["UNI","Languages",3]},
+            {"id":"F001","cat":"cafe","name":"Cafe Siswa FSKTM","photo":"f4","facts":[["Price","RM5 to RM10"],["Busiest","12 to 1 pm"],["Open","7:30 am to 4 pm"]],"priceMax":10},
+            {"id":"F002","cat":"cafe","name":"KK8 Cafe","photo":"f2","facts":[["Price","RM6 to RM12"],["Busiest","10 pm to midnight"],["Open","7 am to 1 am"]],"priceMax":12,"late":true},
+            {"id":"F003","cat":"cafe","name":"KK12 Cafe","photo":"f1","facts":[["Price","RM5 to RM9"],["Busiest","12 to 1 pm"],["Open","7 am to 9 pm"]],"priceMax":9},
+            {"id":"F004","cat":"cafe","name":"Restoran Perdanasiswa","facts":[["Price","RM7 to RM15"],["Busiest","1 to 2 pm"],["Open","8 am to 10 pm"]],"priceMax":15,"aircon":true},
+            {"id":"S001","cat":"spot","name":"Main Library, Level 2","photo":"s3","facts":[["Open","8 am to 10 pm"],["Sockets","Along the walls"],["Full by","10 am in exam weeks"]]},
+            {"id":"S002","cat":"spot","name":"UM Makerspace","photo":"s2","facts":[["Open","8 am to 11 pm"],["Has","3D printers, whiteboards"],["Fits","Groups of 6"]],"late":true},
+            {"id":"S003","cat":"spot","name":"Za'ba Memorial Library","photo":"s1","facts":[["Open","8 am to 5 pm"],["Sockets","Very few"],["Seats","Usually free"]]},
+            {"id":"P001","cat":"party","name":"Party A","facts":[["Rated since","2025/26-S1"],["Name","Fictional, for demo"]],"trend":[["2025/26-S1",2.6],["2025/26-S2",3],["2026/27-S1",3.3]]},
+            {"id":"P002","cat":"party","name":"Party B","facts":[["Rated since","2025/26-S1"],["Name","Fictional, for demo"]],"trend":[["2025/26-S1",3.5],["2025/26-S2",3.8],["2026/27-S1",3.9]]},
+            {"id":"P003","cat":"party","name":"Party C","facts":[["Rated since","2025/26-S2"],["Name","Fictional, for demo"]],"trend":[["2025/26-S2",2.9],["2026/27-S1",2.6]]}
         ],
-        mine: [
-            { item: 'C001', s: [4, 4, 5, 4], text: 'Lab sheets are the best preparation for the final exam. Start the project early.', date: '24 Nov 2026', sem: SEM },
-            { item: 'P002', s: [4, 4, 3, 4], text: 'Their monthly updates make it easy to see what they actually did.', date: '25 Nov 2026', sem: SEM }
-        ],
-        flagged: [
-            { id: 'R0091', item: 'P003', s: [1, 1, 1, 1], text: 'This party is corrupt and everyone knows it.', date: '25 Nov 2026', reason: 'Serious accusation with no evidence given' },
-            { id: 'R0094', item: 'F002', s: [1, 1, 1, 1], text: 'Worst cafe. Everyone rate it 1 star, let us bring it down.', date: '26 Nov 2026', reason: 'Asks others to manipulate the score' }
-        ],
-        /* R17: listings students asked for. by = everyone who suggested it; status WAITING / ADDED / REJECTED */
-        suggestions: [
-            { id: 'SG001', cat: 'course', name: 'WIA2005 Algorithm Design and Analysis', details: 'FSKTM, Software Engineering, Year 2', by: ['22100011', '22100187', '22100452'], status: 'WAITING', date: '27 Nov 2026' },
-            { id: 'SG002', cat: 'cafe', name: 'KK3 Cafe', details: 'Next to Kolej Kediaman 3, open until 10 pm', by: ['22100093'], status: 'WAITING', date: '25 Nov 2026' },
-            { id: 'SG003', cat: 'spot', name: 'Engineering Library, Level 1', details: 'Faculty of Engineering, 8 am to 10 pm', by: ['22102345'], status: 'WAITING', date: '24 Nov 2026' }
-        ],
+        mine: [], flagged: [], suggestions: [], reported: {},
         pages: {}
     };
     try {
@@ -849,11 +755,8 @@
     function hash(s) { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; }
     state.items.forEach(it => {
         if (it.cat === 'course') setupCourse(it, it.meta);
-        it.reviews.forEach(r => { r.sem = r.sem || SEM; r.helpful = 3 + hash(r.text) % 140; });
+        it.crit = [0, 0, 0, 0]; it.dist = [0, 0, 0, 0, 0]; it.reviews = []; it.summary = null;
     });
-    state.mine.forEach(m => find(m.item).reviews.push({ who: 'Tan Mei Ling', s: m.s, text: m.text, date: m.date, sem: m.sem, me: true, helpful: 4 }));
-    renumber();
-    function renumber() { state.items.forEach(it => it.reviews.forEach((r, k) => { r.id = it.id + '-' + k; })); }
 
     /* ---------- helpers ---------- */
     function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
@@ -870,7 +773,7 @@
     function nameOf(it) { return it.cat === 'course' ? it.code + ' ' + it.title : it.name; }
     function titleOf(it) { return it.cat === 'course' ? it.title : it.name; }
     function shortDate(d) { return d.replace(/ \d{4}$/, ''); }
-    function findReview(id) { const it = find(id.split('-')[0]); return it ? { it, r: it.reviews.find(r => r.id === id) } : {}; }
+    function findReview(id) { for (const it of state.items) { const r = it.reviews.find(r => r.id === id); if (r) return { it, r }; } return {}; }
     function allReviews() { return state.items.flatMap(it => it.reviews.map(r => ({ it, r }))); }
     /* R16: party ratings are for signed-in UM students only; guests see everything else */
     function locked(cat) { return cat === 'party' && !state.user; }
@@ -917,10 +820,14 @@
         if (b) {
             if (!state.user) { toast('Log in to vote', 'Only UM students can mark reviews as helpful.', 'warn', 'NotLoggedInException'); return; }
             const { r } = findReview(b.dataset.help); if (!r) return;
-            const from = r.helpful;
-            if (state.voted[r.id]) { delete state.voted[r.id]; r.helpful--; } else { state.voted[r.id] = true; r.helpful++; }
-            state.helpAnim = { id: r.id, from, to: r.helpful, up: r.helpful > from };
-            render(true); state.helpAnim = null; return;
+            const from = r.helpful, on = !!state.voted[r.id];
+            apiPost(`reviews/${r.id}/helpful`, null, on ? 'DELETE' : 'POST').then(res => {
+                if (on) delete state.voted[r.id]; else state.voted[r.id] = true;
+                r.helpful = typeof res.helpful === 'number' ? res.helpful : r.helpful + (on ? -1 : 1);
+                state.helpAnim = { id: r.id, from, to: r.helpful, up: r.helpful > from };
+                render(true); state.helpAnim = null;
+            }).catch(err => toast('Vote not saved', err.message, 'bad', err.exception));
+            return;
         }
         const a = e.target.closest('[data-setfac]');
         if (a) { state.fac = a.dataset.setfac || null; state.dept = a.dataset.setdept || null; state.cq = ''; state.filter = null; state.year = 0; if (location.hash === '#cat-course') render(); }
@@ -996,10 +903,14 @@
         const send = e.target.closest('[data-rsend]');
         if (send) {
             if (!state.repReason) { toast('Pick a reason', 'Choose why you are reporting this review.', 'bad', 'InvalidInputException'); return; }
-            const { it, r } = findReview(send.dataset.rsend); if (!r) return;
-            state.flagged.push({ id: 'RP' + (100 + state.flagged.length), live: r.id, item: it.id, who: displayName(it, r), s: r.s.slice(), text: r.text, photo: r.photo, date: r.date, reason: state.repReason });
-            state.reported[r.id] = true; state.reporting = null; state.repReason = null;
-            render(true); toast('Report sent', 'A moderator will check this review. It stays visible until then.');
+            const { r } = findReview(send.dataset.rsend); if (!r) return;
+            apiPost(`reviews/${r.id}/report`, { reason: state.repReason }).then(() => {
+                state.reported[r.id] = true; state.reporting = null; state.repReason = null;
+                render(true); toast('Report sent', 'A moderator will check this review. It stays visible until then.');
+            }).catch(err => {
+                if (err.exception === 'DuplicateReportException') { state.reported[r.id] = true; state.reporting = null; render(true); }
+                toast('Report not sent', err.message, 'bad', err.exception);
+            });
         }
     });
     function ctaCard() {
@@ -1142,20 +1053,25 @@
         const d = state.sdraft, nm = document.getElementById('sname'), dt = document.getElementById('sdet');
         const keep = () => { d.name = nm.value; d.details = dt.value; };
         document.querySelectorAll('#sform [data-scat]').forEach(b => b.onclick = e => { e.stopPropagation(); keep(); d.cat = b.dataset.scat; d.errs.cat = null; render(true); });
-        document.getElementById('sform').onsubmit = e => {
+        document.getElementById('sform').onsubmit = async e => {
             e.preventDefault(); keep(); d.errs = {};
-            const me = state.user.matric, name = d.name.trim().replace(/\s+/g, ' '), details = d.details.trim();
+            const name = d.name.trim().replace(/\s+/g, ' '), details = d.details.trim();
             if (!d.cat) { d.errs.cat = 'Pick a section.'; render(true); toast('Pick a section', 'Choose course, cafe, study spot or party.', 'bad', 'InvalidSuggestionException'); return; }
             if (name.length < 2 || name.length > 80) { d.errs.name = 'Write 2 to 80 characters.'; render(true); toast('Name needed', 'Write 2 to 80 characters.', 'bad', 'InvalidSuggestionException'); return; }
             const key = norm(name), code = codeIn(name);
             const listed = state.items.find(i => norm(nameOf(i)) === key || norm(titleOf(i)) === key || (code && i.code === code));
             if (listed) { d.errs.top = { title: 'Already listed.', html: `<a class="link" href="#item-${listed.id}">${esc(nameOf(listed))}</a> is on UM-Rate already, so you can rate it now.`, exc: 'DuplicateSuggestionException' }; render(true); toast('Already listed', `${nameOf(listed)} is on UM-Rate already.`, 'bad', 'DuplicateSuggestionException'); return; }
-            const same = state.suggestions.find(x => x.status === 'WAITING' && x.cat === d.cat && (norm(x.name) === key || (code && codeIn(x.name) === code)));
-            if (same && same.by.includes(me)) { d.errs.top = { title: 'Already suggested.', html: `You suggested ${esc(same.name)} on ${esc(same.date)}. A moderator will look at it soon.`, exc: 'DuplicateSuggestionException' }; render(true); toast('Already suggested', 'You sent this one before.', 'bad', 'DuplicateSuggestionException'); return; }
-            if (waitingOf(me).length >= MAX_WAITING_SUGGESTIONS) { d.errs.top = { title: 'Limit reached.', html: `You have ${MAX_WAITING_SUGGESTIONS} suggestions waiting. Send another once a moderator has checked one.`, exc: 'TooManySuggestionsException' }; render(true); toast('Too many waiting', `You can have ${MAX_WAITING_SUGGESTIONS} suggestions waiting at a time.`, 'bad', 'TooManySuggestionsException'); return; }
-            if (same) { same.by.push(me); toast('Added your name to it', `${same.by.length} students have asked for ${same.name}. Moderators see the most-asked first.`); }
-            else { state.suggestions.unshift({ id: 'SG' + String(state.suggestions.length + 1).padStart(3, '0'), cat: d.cat, name, details, by: [me], status: 'WAITING', date: '26 Nov 2026' }); toast('Sent to the moderators', 'Follow it under Your reviews.'); }
-            state.sdraft = null; location.hash = 'me';
+            try {
+                const res = await apiPost('suggestions', { category: API_CAT[d.cat], name, details });
+                await sync();
+                state.sdraft = null; location.hash = 'me';
+                if (res.supporters > 1) toast('Added your name to it', `${res.supporters} students have asked for ${name}. Moderators see the most-asked first.`);
+                else toast('Sent to the moderators', 'Follow it under Your reviews.');
+            } catch (err) {
+                const title = err.exception === 'TooManySuggestionsException' ? 'Limit reached.' : err.exception === 'DuplicateSuggestionException' ? 'Already there.' : 'Not sent.';
+                d.errs.top = { title, html: esc(err.message), exc: err.exception || '' };
+                render(true); toast('Suggestion not sent', err.message, 'bad', err.exception);
+            }
         };
     }
 
@@ -1212,7 +1128,7 @@
     /* account menu wiring: the header is redrawn on every render, so listen at the document */
     document.addEventListener('click', e => {
         const m = document.querySelector('.umenu'); if (!m) return;
-        if (e.target.closest('#ulogout')) { m.classList.remove('open'); apiPost('logout').catch(() => {}); state.user = null; sessionStorage.removeItem('umrateToken'); sessionStorage.removeItem('umrateUser'); toast('Logged out', 'See you next time.'); if (location.hash === '#home' || !location.hash) render(); else location.hash = 'home'; return; }
+        if (e.target.closest('#ulogout')) { m.classList.remove('open'); apiPost('logout').catch(() => {}).finally(() => { state.user = null; sessionStorage.removeItem('umrateToken'); sessionStorage.removeItem('umrateUser'); sync().catch(() => {}).finally(() => { toast('Logged out', 'See you next time.'); if (location.hash === '#home' || !location.hash) render(); else location.hash = 'home'; }); }); return; }
         if (e.target.closest('#ubtn')) { const b = e.target.closest('#ubtn'), o = m.classList.toggle('open'); b.setAttribute('aria-expanded', o); if (!o) b.blur(); return; }
         if (!e.target.closest('.umenu') || e.target.closest('.umenu-pop a')) { m.classList.remove('open'); const b = document.getElementById('ubtn'); if (b) { b.setAttribute('aria-expanded', 'false'); if (document.activeElement && m.contains(document.activeElement)) document.activeElement.blur(); } }
     });
@@ -1484,6 +1400,16 @@
     }
     function bindItem() {
         document.querySelectorAll('[data-sort]').forEach(b => b.onclick = () => { state.sort = b.dataset.sort; render(true); });
+        const it = find(location.hash.replace('#item-', '')), n = it ? count(it) : 0;
+        if (it && n >= 3 && it.summaryFor !== n) {
+            it.summaryFor = n;
+            apiGet(`items/${it.id}/summary`).then(x => {
+                if (x.exception) { it.summary = null; return; }
+                const list = t => String(t || '').split(/\s*;\s*/).filter(Boolean);
+                it.summary = { pros: list(x.pros), cons: list(x.cons), verdict: x.verdict || '' };
+                if (location.hash === '#item-' + it.id) render(true);
+            }).catch(() => { it.summary = null; });
+        }
         if (!bindItem.typed || bindItem.typed !== location.hash) { bindItem.typed = location.hash; typeIn(document.getElementById('app')); }
     }
 
@@ -1602,49 +1528,39 @@
                 toast('Comment length', 'Write 10 to 500 characters.', 'bad', 'InvalidCommentException');
                 return;
             }
-            if (mine) {
-                toast('Review already exists', 'Editing an existing review is not connected to the API yet.', 'bad', 'DuplicateRatingException');
-                return;
-            }
-
             try {
-                const result = await apiPost('reviews', {
-                    itemId: it.id,
-                    scores: d.s,
-                    comment,
-                    photo: d.photo || ''
-                });
-                const status = String(result.status || 'PUBLISHED').toUpperCase();
+                const result = mine
+                    ? await apiPost(`reviews/${mine.id}`, { scores: d.s, comment }, 'PUT')
+                    : await apiPost('reviews', { itemId: it.id, scores: d.s, comment, photo: d.photo || '' });
                 state.draft = null;
-                if (status.includes('FLAG') || status.includes('PENDING')) {
-                    location.hash = 'item-' + it.id;
-                    toast('Sent for review', 'A moderator will check it before it appears.', 'warn');
+                await sync();
+                const saved = mine ? state.mine.find(m => m.id === mine.id) : null;
+                const status = String(result.status || (saved && saved.status) || 'VISIBLE').toUpperCase();
+                if (status.includes('FLAG')) {
+                    location.hash = 'me';
+                    toast('Sent for review', 'AI flagged a serious claim, so a moderator will check it before it appears.', 'warn');
                     return;
                 }
-
-                const today = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-                const n = count(it);
-                it.crit = it.crit.map((v, i) => (v * n + d.s[i]) / (n + 1));
-                it.dist[5 - Math.round(reviewOverall(it.cat, d.s))]++;
-                it.reviews.push({ who: state.user.name, s: d.s.slice(), text: comment, photo: d.photo, date: today, sem: SEM, me: true, helpful: 0 });
-                state.mine.unshift({ item: it.id, s: d.s.slice(), text: comment, photo: d.photo, date: today, sem: SEM });
-                renumber();
                 state.sort = 'new';
                 state.keepSort = true;
                 location.hash = 'item-' + it.id;
-                toast('Published', 'Your review was saved.');
+                toast(mine ? 'Saved' : 'Published', mine ? 'Your changes were saved.' : 'Your review was saved.');
             } catch (error) {
                 toast('Could not save review', error.message, 'bad', error.exception);
             }
         };
     }/* ---------- your reviews ---------- */
     function pageMe() {
-        const mine = state.items.flatMap(it => it.reviews.filter(r => r.me).map(r => ({ it, r })));
+        const mine = state.mine.map(m => {
+            const it = find(m.item); if (!it) return null;
+            const r = it.reviews.find(r => r.id === m.id) || { id: m.id, who: state.user.name, s: m.s, text: m.text, date: m.date, sem: m.sem, helpful: m.helpful || 0, photo: m.photo, me: true };
+            return { it, r, m };
+        }).filter(Boolean);
         const admin = state.user.role === 'admin', sug = state.suggestions.filter(x => x.by.includes(state.user.matric));
         return `<div class="stack"><header class="shead"><span class="label">Matric no. ${esc(state.user.matric)}</span><h1>Your reviews</h1>
       <p><b style="color:var(--ink)">${mine.length}</b> reviews · <b style="color:var(--ink)">${mine.reduce((a, p) => a + p.r.helpful, 0)}</b> people found them helpful</p>
       <div class="actions"><a class="btn sm" href="#pick">Rate something</a>${admin ? '<a class="btn line sm" href="#admin">Moderation desk</a>' : ''}</div></header>
-    <section>${mine.length ? feed('me', mine, ({ it, r }) => reviewCard(it, r, { full: true, place: true, extra: `<span class="actions" data-row="${it.id}"><a class="btn line sm" href="#write-${it.id}">Edit</a><button class="btn danger sm" data-del="${it.id}">Delete</button></span>` }), { two: true })
+    <section>${mine.length ? feed('me', mine, ({ it, r, m }) => reviewCard(it, r, { full: true, place: true, note: m.status === 'FLAGGED' ? '<div class="alert warn" style="font-size:14px"><b>Waiting for a moderator.</b> AI flagged this review, so only you can see it for now.</div>' : '', extra: `<span class="actions" data-row="${r.id}"><a class="btn line sm" href="#write-${it.id}">Edit</a><button class="btn danger sm" data-del="${r.id}">Delete</button></span>` }), { two: true })
             : emptyState('card', 'Your reviews will show up here.', 'Rate a course, a cafe or a study spot, and you can come back here to edit or delete it any time.', '<a class="btn" href="#pick">Rate your first place</a>')}</section>
     ${sug.length ? `<section><div class="head"><div><h2>Your suggestions</h2><p>Courses and places you asked the moderators to add.</p></div><button class="btn line sm" type="button" data-suggest="">Suggest another</button></div><div class="sglist">${sug.map(x => sugRow(x, false)).join('')}</div></section>` : ''}</div>`;
     }
@@ -1653,12 +1569,9 @@
             const id = b.dataset.del, box = document.querySelector(`[data-row="${id}"]`);
             box.innerHTML = `<span style="font-weight:600">Delete for good?</span><button class="btn danger sm" data-yes>Delete</button><button class="btn line sm" data-no>Keep</button>`;
             box.querySelector('[data-no]').onclick = () => render(true);
-            box.querySelector('[data-yes]').onclick = () => {
-                const it = find(id), m = state.mine.find(m => m.item === id), n = count(it);
-                if (n > 1) it.crit = it.crit.map((v, i) => (v * n - m.s[i]) / (n - 1));
-                const bucket = 5 - Math.round(reviewOverall(it.cat, m.s)); if (it.dist[bucket] > 0) it.dist[bucket]--;
-                it.reviews = it.reviews.filter(r => !r.me); state.mine = state.mine.filter(x => x !== m); renumber();
-                render(true); toast('Review deleted');
+            box.querySelector('[data-yes]').onclick = async () => {
+                try { await apiPost('reviews/' + id, null, 'DELETE'); await sync(); render(true); toast('Review deleted'); }
+                catch (err) { toast('Could not delete', err.message, 'bad', err.exception); }
             };
         });
     }
@@ -1682,20 +1595,31 @@
       <div class="tbl"><table><thead><tr><th>ID</th><th>Name</th><th>Section</th><th>Ratings</th><th>Score</th></tr></thead><tbody>${state.items.map(it => `<tr><td>${it.id}</td><td>${esc(nameOf(it))}</td><td>${CATS[it.cat].one}</td><td>${count(it)}</td><td class="n">${count(it) ? f1(overall(it)) : '–'}</td></tr>`).join('')}</tbody></table></div></section></div>`;
     }
     function bindAdmin() {
-        document.querySelectorAll('[data-ok]').forEach(b => b.onclick = () => { const f = state.flagged.splice(+b.dataset.ok, 1)[0], it = find(f.item); if (f.live) { render(true); toast('Kept', 'The review stays public.'); return; } it.reviews.push({ who: 'Student', s: f.s, text: f.text, photo: f.photo, date: f.date, sem: SEM, helpful: 0 }); renumber(); render(true); toast('Approved', 'The review is now public.'); });
-        document.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { const f = state.flagged.splice(+b.dataset.rm, 1)[0]; if (f.live) { const it = find(f.item); it.reviews = it.reviews.filter(r => r.id !== f.live); renumber(); } render(true); toast(f.live ? 'Review removed' : 'Comment deleted'); });
+        const moderate = (i, action) => async () => {
+            const f = state.flagged[+i]; if (!f) return;
+            try {
+                await apiPost('admin/flagged/' + f.id, { action }); await sync(); render(true);
+                if (action === 'approve') toast(f.live ? 'Kept' : 'Approved', f.live ? 'The review stays public.' : 'The review is now public.');
+                else toast(f.live ? 'Review removed' : 'Comment deleted', 'It is gone from UM-Rate.');
+            } catch (err) { toast('Action failed', err.message, 'bad', err.exception); }
+        };
+        document.querySelectorAll('[data-ok]').forEach(b => b.onclick = moderate(b.dataset.ok, 'approve'));
+        document.querySelectorAll('[data-rm]').forEach(b => b.onclick = moderate(b.dataset.rm, 'delete'));
         const form = document.getElementById('addform');
-        if (form) form.onsubmit = e => {
+        if (form) form.onsubmit = async e => {
             e.preventDefault();
             const name = document.getElementById('aname').value.trim(), cat = document.getElementById('acat').value;
             if (!name) { document.getElementById('anamef').classList.add('err'); toast('Name needed', 'Give the new listing a name.', 'bad', 'InvalidInputException'); return; }
-            const id = { course: 'C', cafe: 'F', spot: 'S', party: 'P' }[cat] + String(state.items.filter(i => i.cat === cat).length + 1).padStart(3, '0');
-            const fresh = { id, cat, name, facts: [['Added', 'By a moderator']], crit: [0, 0, 0, 0], dist: [0, 0, 0, 0, 0], reviews: [], summary: null, priceMax: 99, trend: [] };
-            if (cat === 'course') setupCourse(fresh, ['UNI', 'General studies', 3]);
-            state.items.push(fresh);
+            const code = cat === 'course' ? codeIn(name) : '';
+            if (cat === 'course' && !code) { document.getElementById('anamef').classList.add('err'); toast('Course code needed', 'Start with the code, for example WIA2005 Algorithm Design.', 'bad', 'InvalidInputException'); return; }
             const from = state.addFrom && state.suggestions.find(x => x.id === state.addFrom);
-            if (from) { from.status = 'ADDED'; from.item = id; state.addFrom = null; }
-            render(true); toast('Listing added', from ? `${name} (${id}) is listed. The ${from.by.length === 1 ? 'student who' : from.by.length + ' students who'} asked for it can see it now.` : `${name} (${id}) is now listed.`);
+            const title = code ? name.replace(/^\s*[a-z]{3,4}\d{4}\s*/i, '') || name : name;
+            try {
+                const res = await apiPost('admin/items', { category: API_CAT[cat], name: title, code: code || '', faculty: 'UNI', department: 'General studies', credits: 3, description: from ? from.details : '', location: from ? from.details : '' });
+                if (from) await apiPost('admin/suggestions/' + from.id, { action: 'added', itemId: res.id });
+                state.addFrom = null; await sync(); render(true);
+                toast('Listing added', from ? `${name} (${res.id}) is listed. The ${from.by.length === 1 ? 'student who' : from.by.length + ' students who'} asked for it can see it now.` : `${name} (${res.id}) is now listed.`);
+            } catch (err) { toast('Could not add the listing', err.message, 'bad', err.exception); }
         };
         /* R17 suggestions: Add fills the listing form; Not added asks for a reason */
         document.querySelectorAll('[data-sadd]').forEach(b => b.onclick = () => { state.addFrom = b.dataset.sadd; state.rejecting = null; render(true); const f = document.getElementById('listings'); f.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' }); document.getElementById('aname').focus({ preventScroll: true }); });
@@ -1703,11 +1627,14 @@
         document.querySelectorAll('[data-snr]').forEach(b => b.onclick = () => { state.rejReason = b.dataset.snr; render(true); });
         const snc = document.querySelector('[data-sncancel]'); if (snc) snc.onclick = () => { state.rejecting = null; render(true); };
         const sns = document.querySelector('[data-snsend]');
-        if (sns) sns.onclick = () => {
+        if (sns) sns.onclick = async () => {
             if (!state.rejReason) { toast('Pick a reason', 'The student sees why it was not added.', 'bad', 'InvalidSuggestionException'); return; }
-            const x = state.suggestions.find(x => x.id === sns.dataset.snsend); x.status = 'REJECTED'; x.reason = state.rejReason;
-            state.rejecting = null; state.rejReason = null; if (state.addFrom === x.id) state.addFrom = null;
-            render(true); toast('Marked as not added', `${x.name}: ${x.reason}.`);
+            const x = state.suggestions.find(x => x.id === sns.dataset.snsend), reason = state.rejReason;
+            try {
+                await apiPost('admin/suggestions/' + x.id, { action: 'rejected', reason });
+                state.rejecting = null; state.rejReason = null; if (state.addFrom === x.id) state.addFrom = null;
+                await sync(); render(true); toast('Marked as not added', `${x.name}: ${reason}.`);
+            } catch (err) { toast('Action failed', err.message, 'bad', err.exception); }
         };
         const sfx = document.querySelector('[data-sfromx]'); if (sfx) sfx.onclick = () => { state.addFrom = null; render(true); };
     }
@@ -1722,7 +1649,13 @@
             headers['Content-Type'] = 'application/json';
             options.body = JSON.stringify(payload);
         }
-        const response = await fetch(`/api/${route}`, options);
+        let response;
+        try { response = await fetch(`/api/${route}`, options); }
+        catch (networkError) {
+            const error = new Error('Cannot reach the UM-Rate server. Start it with "java -cp out umrate.Main" and open http://localhost:8080 (not the HTML file).');
+            error.exception = 'ServerUnavailable';
+            throw error;
+        }
         const data = await response.json().catch(() => ({}));
         if (!response.ok) {
             const error = new Error(data.error || 'The request failed.');
@@ -1731,6 +1664,74 @@
         }
         return data;
     }
+    /* ---------- loading data from the Java API: the txt files on the server are the only copy ---------- */
+    const API_CAT = { course: 'COURSE', cafe: 'CAFE', spot: 'STUDYSPOT', party: 'PARTY' };
+    const WEB_CAT = { COURSE: 'course', CAFE: 'cafe', STUDYSPOT: 'spot', PARTY: 'party' };
+    const photoCache = {};
+    function apiGet(route) { return apiPost(route, null, 'GET'); }
+    function fmtDate(iso) { const d = new Date(String(iso) + 'T00:00:00'); return isNaN(d) ? String(iso || '') : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); }
+    function reviewFromApi(x) {
+        return { id: x.id, who: x.reviewer, s: x.scores, text: x.comment, date: fmtDate(x.date), sem: x.semester, helpful: x.helpful, me: !!x.mine, hasPhoto: !!x.photo, photo: photoCache[x.id] || null, status: x.status };
+    }
+    function suggestionFromApi(own) {
+        return x => {
+            const n = Math.max(1, x.supporters || 1), by = new Array(n).fill('');
+            if (own) by[0] = state.user.matric;
+            return { id: x.id, cat: WEB_CAT[x.category] || 'cafe', name: x.name, details: x.details, status: x.status, item: x.itemId, reason: x.reason, date: fmtDate(x.date), by };
+        };
+    }
+    /* a listing a moderator added through the API: no photo or facts yet */
+    function itemFromApi(x) {
+        const cat = WEB_CAT[x.category] || 'cafe';
+        const it = { id: x.id, cat, name: cat === 'course' ? `${x.code} ${x.name}` : x.name, facts: [['Added', 'By a moderator']], priceMax: 99, trend: [], reviews: [], summary: null };
+        if (cat === 'course') setupCourse(it, ['UNI', 'General studies', 3]);
+        state.items.push(it);
+        return it;
+    }
+    async function sync() {
+        const [items, latest] = await Promise.all([apiGet('items'), apiGet('reviews/latest?page=1&size=5000')]);
+        const seen = {};
+        items.forEach(x => {
+            const it = find(x.id) || itemFromApi(x); seen[x.id] = true;
+            it.crit = x.criteriaAvg || [0, 0, 0, 0]; it.dist = x.distribution || [0, 0, 0, 0, 0]; it.reviews = [];
+        });
+        state.items.forEach(it => { if (!seen[it.id]) { it.crit = [0, 0, 0, 0]; it.dist = [0, 0, 0, 0, 0]; it.reviews = []; } });   /* parties are hidden from guests */
+        state.voted = {}; state.reported = {};
+        latest.reviews.forEach(x => {
+            const it = find(x.itemId); if (!it) return;
+            it.reviews.push(reviewFromApi(x));
+            if (x.voted) state.voted[x.id] = true;
+            if (x.reported) state.reported[x.id] = true;
+        });
+        state.mine = []; state.suggestions = []; state.flagged = [];
+        if (state.user) {
+            try {
+                const mine = await apiGet('me/reviews');
+                state.mine = mine.map(x => ({ id: x.id, item: x.itemId, s: x.scores, text: x.comment, date: fmtDate(x.date), sem: x.semester, status: x.status, helpful: x.helpful, hasPhoto: !!x.photo, photo: photoCache[x.id] || null }));
+                if (state.user.role === 'admin') {
+                    const [sugs, flagged] = await Promise.all([apiGet('admin/suggestions'), apiGet('admin/flagged')]);
+                    state.suggestions = sugs.map(suggestionFromApi(false));
+                    state.flagged = flagged.map(x => ({ id: x.id, item: x.itemId, who: x.reviewer, s: x.scores, text: x.comment, date: fmtDate(x.date), reason: x.reason, live: x.source === 'REPORT' ? x.id : null, hasPhoto: !!x.photo, photo: photoCache[x.id] || null }));
+                } else {
+                    state.suggestions = (await apiGet('me/suggestions')).map(suggestionFromApi(true));
+                }
+            } catch (err) {
+                if (err.exception !== 'NotLoggedInException') throw err;
+                /* the server restarted, so the old sign-in token is gone */
+                state.user = null; sessionStorage.removeItem('umrateToken'); sessionStorage.removeItem('umrateUser');
+                toast('Please sign in again', 'Your session ended when the server restarted.', 'warn', err.exception);
+                return sync();
+            }
+        }
+        await loadPhotos();
+    }
+    async function loadPhotos() {
+        const holders = allReviews().map(p => p.r).concat(state.flagged, state.mine);
+        const ids = [...new Set(holders.filter(r => r.hasPhoto && !photoCache[r.id]).map(r => r.id))];
+        await Promise.all(ids.map(id => apiGet('photos/' + id).then(x => { if (x.photo) photoCache[id] = x.photo; }).catch(() => {})));
+        holders.forEach(r => { if (photoCache[r.id]) r.photo = photoCache[r.id]; });
+    }
+
     /* ---------- login ---------- */
     function pageLogin() {
         const picks = ['F003', 'C001', 'S003'].map(id => { const it = find(id); return it && it.reviews[0] ? fanCard(it, it.reviews.slice().sort((a, b) => b.helpful - a.helpful)[0]) : ''; }).join('');
@@ -1799,7 +1800,7 @@
     <div class="field">
       <label for="signupEmail">UM Siswamail</label>
       <input id="signupEmail" type="email" autocomplete="email"
-             placeholder="name@siswa.um.edu.my">
+             placeholder="matricno@siswa.um.edu.my">
     </div>
 
     <div class="field">
@@ -1814,7 +1815,15 @@
              autocomplete="new-password">
     </div>
 
-    <button class="btn block" type="submit">Continue</button>
+    <div class="field" id="otpField" hidden>
+      <label for="signupOtp">6-digit code from your Siswamail</label>
+      <input id="signupOtp" inputmode="numeric" autocomplete="one-time-code"
+             maxlength="6" placeholder="123456">
+      <span class="note-small" id="otpNote"></span>
+      <button class="link" type="button" id="otpResend" style="justify-self:start">Send a new code</button>
+    </div>
+
+    <button class="btn block" type="submit" id="signupSubmit">Send code to my Siswamail</button>
 
     <p class="auth-switch">
       Already a member?
@@ -1869,11 +1878,12 @@
             });
             flip.addEventListener('pointerleave', () => { wx = wy = 0; wl = 1; flip.classList.remove('lit'); run(); });
         }
-        const go = (auth, matric) => {
+        const go = async (auth, matric) => {
             const user = { matric, name: auth.name, role: String(auth.role).toLowerCase() };
             state.user = user;
             sessionStorage.setItem('umrateToken', auth.token);
             sessionStorage.setItem('umrateUser', JSON.stringify(user));
+            await sync().catch(err => toast('Cannot load data', err.message, 'bad', err.exception));
             toast('Welcome', `Signed in as ${user.name}.`);
             const back = state.after || 'home';
             state.after = null;
@@ -1893,6 +1903,30 @@
             document.getElementById('matric').focus();
         };
 
+        // Siswamail is always <matric no.>@siswa.um.edu.my, so fill it in while the student types the matric no.
+        const signupMatricIn = document.getElementById('signupMatric'), signupEmailIn = document.getElementById('signupEmail');
+        let emailAuto = true;
+        /* sign-up step 2: a 6-digit code is emailed to the Siswamail, and the account is made only when it is typed back */
+        const otpField = document.getElementById('otpField'), otpNote = document.getElementById('otpNote'), signupSubmit = document.getElementById('signupSubmit');
+        let otpFor = null;   /* the email the current code was sent to */
+        const otpReset = () => { otpFor = null; otpField.hidden = true; signupSubmit.textContent = 'Send code to my Siswamail'; };
+        const sendOtp = async (matric, email) => {
+            const res = await apiPost('register/otp', { matricNo: matric, email });
+            otpFor = email.toLowerCase(); otpField.hidden = false; signupSubmit.textContent = 'Create account';
+            otpNote.textContent = res.emailed
+                ? `We sent a code to ${email}. It is valid for 10 minutes. Check Spam if you cannot see it.`
+                : 'Email is not set up on this server yet, so the code is printed in the server console (demo mode).';
+            document.getElementById('signupOtp').value = '';
+            document.getElementById('signupOtp').focus();
+            toast('Code sent', res.emailed ? `Check ${email}.` : 'Demo mode: see the server console.');
+        };
+        signupEmailIn.oninput = () => { emailAuto = false; otpReset(); };
+        signupMatricIn.oninput = () => { otpReset(); if (emailAuto) signupEmailIn.value = signupMatricIn.value.trim() ? `${signupMatricIn.value.trim()}@siswa.um.edu.my` : ''; };
+        document.getElementById('otpResend').onclick = async () => {
+            try { await sendOtp(signupMatricIn.value.trim(), signupEmailIn.value.trim()); }
+            catch (error) { toast('Code not sent', error.message, 'bad', error.exception); }
+        };
+
         signupForm.onsubmit = async e => {
             e.preventDefault();
             const matric = document.getElementById('signupMatric').value.trim();
@@ -1909,8 +1943,8 @@
                 toast('Name required', 'Enter your name.', 'bad');
                 return;
             }
-            if (!/^[^\s@]+@siswa\.um\.edu\.my$/i.test(email)) {
-                toast('Use your UM Siswamail', 'The address must end with @siswa.um.edu.my.', 'bad', 'InvalidEmailException');
+            if (email.toLowerCase() !== `${matric}@siswa.um.edu.my`) {
+                toast('Use your own Siswamail', `It must be ${matric}@siswa.um.edu.my (your matric no.).`, 'bad', 'InvalidEmailException');
                 return;
             }
             if (password.length < 8) {
@@ -1923,7 +1957,10 @@
             }
 
             try {
-                await apiPost('register', { matricNo: matric, name, email, password });
+                if (otpFor !== email.toLowerCase()) { await sendOtp(matric, email); return; }
+                const otp = document.getElementById('signupOtp').value.trim();
+                if (!/^\d{6}$/.test(otp)) { toast('Enter the code', 'Type the 6-digit code from your Siswamail.', 'bad', 'InvalidOtpException'); return; }
+                await apiPost('register', { matricNo: matric, name, email, password, otp });
                 const auth = await apiPost('login', { matricNo: matric, password });
                 go(auth, matric);
             } catch (error) {
@@ -2000,6 +2037,7 @@
         state.reporting = null;
         render();
     });
-    render();
+    /* start-up: load the data from the Java API, then draw the page */
+    sync().catch(err => toast('Cannot load data', err.message, 'bad', err.exception)).finally(() => render());
 
 </script>

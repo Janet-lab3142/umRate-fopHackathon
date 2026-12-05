@@ -17,12 +17,15 @@ import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 
 import umrate.ai.AIService;
+import umrate.exception.DuplicateUserException;
 import umrate.exception.InvalidEmailException;
 import umrate.exception.InvalidMatricException;
 import umrate.exception.NotLoggedInException;
 import umrate.exception.UMRateException;
 import umrate.exception.UnauthorizedActionException;
+import umrate.mail.Mailer;
 import umrate.manager.ItemManager;
+import umrate.manager.OtpManager;
 import umrate.manager.ReviewManager;
 import umrate.manager.SuggestionManager;
 import umrate.manager.UserManager;
@@ -55,6 +58,8 @@ public class ApiServer {
     private AIService ai;
     private FileHandler files;
     private String currentSemester;
+    private final OtpManager otps = new OtpManager();   // 6-digit sign-up codes
+    private final Mailer mailer = new Mailer();         // emails the codes (or prints them in demo mode)
 
     private Session[] sessions = new Session[MAX_SESSIONS];
     private int sessionCount = 0;
@@ -86,25 +91,55 @@ public class ApiServer {
         System.out.println("UM-Rate server started at http://localhost:" + PORT);
     }
 
+    /** The Siswamail address is the matric number itself, e.g. 25012345@siswa.um.edu.my */
+    private static void checkOwnSiswamail(String matricNo, String email) throws InvalidEmailException {
+        String expected = (matricNo == null ? "" : matricNo.trim()) + "@siswa.um.edu.my";
+        if (email == null || !email.trim().equalsIgnoreCase(expected)) {
+            throw new InvalidEmailException("Use your own Siswamail: " + expected);
+        }
+    }
+
     private void handleApi(HttpExchange ex) throws IOException {
         String method = ex.getRequestMethod().toUpperCase();
         String path = ex.getRequestURI().getPath();
 
         try {
+            if ("POST".equals(method) && "/api/register/otp".equals(path)) {
+                // Step 1 of sign-up: email a 6-digit code to the student's own Siswamail.
+                String body = readBody(ex);
+                String matricNo = JsonUtil.getString(body, "matricNo");
+                String email = JsonUtil.getString(body, "email");
+
+                if (matricNo == null || !matricNo.trim().matches("\\d{8}")) {
+                    throw new InvalidMatricException();
+                }
+                checkOwnSiswamail(matricNo, email);
+                if (users.findByMatric(matricNo.trim()) != null) {
+                    throw new DuplicateUserException();
+                }
+
+                String code = otps.issue(email);
+                boolean emailed = mailer.sendCode(email.trim().toLowerCase(), code);
+
+                send(ex, 200, "{\"ok\":true,\"emailed\":" + emailed + "}");
+                return;
+            }
+
             if ("POST".equals(method) && "/api/register".equals(path)) {
+                // Step 2: create the account only if the code from the email is right.
                 String body = readBody(ex);
                 String matricNo = JsonUtil.getString(body, "matricNo");
                 String name = JsonUtil.getString(body, "name");
                 String password = JsonUtil.getString(body, "password");
                 String email = JsonUtil.getString(body, "email");
+                String otp = JsonUtil.getString(body, "otp");
 
-                if (email == null
-                        || !email.matches("(?i)^[^\\s@]+@siswa\\.um\\.edu\\.my$")) {
-                    throw new InvalidEmailException();
-                }
+                checkOwnSiswamail(matricNo, email);
+                otps.verify(email, otp);
 
                 users.register(matricNo, name, password);
                 files.saveUsers(users);
+                otps.consume(email);
 
                 send(ex, 200, "{\"ok\":true}");
                 return;
@@ -236,7 +271,7 @@ public class ApiServer {
                     }
                 }
 
-                send(ex, 200, pagedReviewsJson(latest, page, size));
+                send(ex, 200, pagedReviewsJson(latest, page, size, user));
                 return;
             }
 
@@ -251,6 +286,7 @@ public class ApiServer {
                 if ("PARTY".equals(item.getCategory())) {
                     requireUser(ex);
                 }
+                User viewer = optionalUser(ex);
 
                 int page = queryInt(ex, "page", 1);
                 int size = queryInt(ex, "size", 8);
@@ -262,7 +298,7 @@ public class ApiServer {
                 Review[] itemReviews =
                         reviews.reviewsForItem(itemId, true);
                 send(ex, 200, pagedReviewsJson(
-                        itemReviews, page, size));
+                        itemReviews, page, size, viewer));
                 return;
             }
 
@@ -392,7 +428,7 @@ public class ApiServer {
                 Review[] ownReviews =
                         reviews.reviewsByUser(user.getMatricNo());
 
-                send(ex, 200, reviewArrayJson(ownReviews));
+                send(ex, 200, reviewArrayJson(ownReviews, user));
                 return;
             }
 
@@ -606,7 +642,7 @@ public class ApiServer {
                 if ("GET".equals(method)
                         && "/api/admin/flagged".equals(path)) {
                     send(ex, 200,
-                            reviewArrayJson(adminReviewQueue()));
+                            adminQueueJson(adminReviewQueue(), admin));
                     return;
                 }
 
@@ -994,8 +1030,21 @@ public class ApiServer {
                     .append(JsonUtil.field("id", item.getId())).append(',')
                     .append(JsonUtil.field("name", item.getName())).append(',')
                     .append(JsonUtil.field(
+                            "category", item.getCategory())).append(',')
+                    .append(JsonUtil.field(
+                            "code",
+                            item instanceof Course
+                                    ? ((Course) item).getCode()
+                                    : "")).append(',')
+                    .append(JsonUtil.field(
                             "avgScore",
                             reviews.overallAverage(item))).append(',')
+                    .append("\"criteriaAvg\":")
+                    .append(doubleArrayJson(
+                            reviews.criteriaAverages(item))).append(',')
+                    .append("\"distribution\":")
+                    .append(intArrayJson(
+                            reviews.distribution(item))).append(',')
                     .append("\"reviewCount\":")
                     .append(reviews.reviewsForItem(
                             item.getId(), true).length)
@@ -1008,7 +1057,8 @@ public class ApiServer {
     private String pagedReviewsJson(
             Review[] allReviews,
             int page,
-            int size) {
+            int size,
+            User viewer) {
         long startLong = (long) (page - 1) * size;
         int start = startLong >= allReviews.length
                 ? allReviews.length
@@ -1020,7 +1070,7 @@ public class ApiServer {
             if (i > start) {
                 result.append(',');
             }
-            result.append(reviewJson(allReviews[i]));
+            result.append(reviewJson(allReviews[i], viewer));
         }
 
         result.append("],\"total\":")
@@ -1030,14 +1080,108 @@ public class ApiServer {
         return result.toString();
     }
 
-    private String reviewArrayJson(Review[] reviewList) {
+    private String reviewArrayJson(Review[] reviewList, User viewer) {
         StringBuilder result = new StringBuilder("[");
 
         for (int i = 0; i < reviewList.length; i++) {
             if (i > 0) {
                 result.append(',');
             }
-            result.append(reviewJson(reviewList[i]));
+            result.append(reviewJson(reviewList[i], viewer));
+        }
+
+        return result.append(']').toString();
+    }
+
+    /**
+     * One review as JSON. viewer is the signed-in user (or null for a guest): it decides the
+     * mine / voted / reported flags, so the page can show "You", a pressed Helpful button and "Reported".
+     */
+    private String reviewJson(Review review, User viewer) {
+        String viewerMatric = viewer == null ? null : viewer.getMatricNo();
+        boolean mine = viewerMatric != null
+                && viewerMatric.equals(review.getMatricNo());
+        boolean voted = viewerMatric != null
+                && hasVoted(review.getId(), viewerMatric);
+        boolean reported = viewerMatric != null
+                && hasReported(review.getId(), viewerMatric);
+        boolean hasPhoto = review.getPhotoFile() != null
+                && !review.getPhotoFile().isEmpty();
+
+        String base = reviewJson(review);
+        return base.substring(0, base.length() - 1) + ","
+                + JsonUtil.field("itemId", review.getItemId()) + ","
+                + JsonUtil.field("semester", review.getSemester()) + ","
+                + JsonUtil.field("status", review.getStatus()) + ","
+                + "\"photo\":" + hasPhoto + ","
+                + "\"mine\":" + mine + ","
+                + "\"voted\":" + voted + ","
+                + "\"reported\":" + reported
+                + "}";
+    }
+
+    /** True when this student already marked this review as helpful. */
+    private boolean hasVoted(String reviewId, String matricNo) {
+        String[] ids = reviews.getVoteReviewIds();
+        String[] matrics = reviews.getVoteMatrics();
+        for (int i = 0; i < reviews.getVoteCount(); i++) {
+            if (reviewId.equals(ids[i]) && matricNo.equals(matrics[i])) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** True when this student already reported this review. */
+    private boolean hasReported(String reviewId, String matricNo) {
+        String[] ids = reviews.getReportReviewIds();
+        String[] matrics = reviews.getReportMatrics();
+        for (int i = 0; i < reviews.getReportCount(); i++) {
+            if (reviewId.equals(ids[i]) && matricNo.equals(matrics[i])) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * The moderation desk list: each review plus where it came from.
+     * source = AI when moderation flagged it (still hidden), REPORT when students reported a public review.
+     */
+    private String adminQueueJson(Review[] queue, User admin) {
+        StringBuilder result = new StringBuilder("[");
+        String[] ids = reviews.getReportReviewIds();
+        String[] reasons = reviews.getReportReasons();
+
+        for (int i = 0; i < queue.length; i++) {
+            Review review = queue[i];
+            boolean flagged = Review.FLAGGED.equals(review.getStatus());
+            String reason = "";
+
+            if (flagged) {
+                reason = "AI moderation flagged a serious claim with no evidence given";
+            } else {
+                for (int k = 0; k < reviews.getReportCount(); k++) {
+                    if (review.getId().equals(ids[k])
+                            && reasons[k] != null
+                            && reason.indexOf(reasons[k]) < 0) {
+                        reason = reason.isEmpty()
+                                ? reasons[k]
+                                : reason + "; " + reasons[k];
+                    }
+                }
+            }
+
+            String base = reviewJson(review, admin);
+            if (i > 0) {
+                result.append(',');
+            }
+            result.append(base, 0, base.length() - 1)
+                    .append(',')
+                    .append(JsonUtil.field("source", flagged ? "AI" : "REPORT"))
+                    .append(',')
+                    .append(JsonUtil.field("reason", reason))
+                    .append('}');
         }
 
         return result.append(']').toString();

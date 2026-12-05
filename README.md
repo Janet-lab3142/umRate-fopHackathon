@@ -54,6 +54,18 @@ The AI features use the [ILMU API](https://docs.ilmu.ai) from YTL AI Labs (stand
 
 Never commit the key. `apikey.txt` and `out/` are in `.gitignore`.
 
+## Sign-up email code (OTP)
+
+Sign-up has two steps: the student presses **Send code to my Siswamail**, then types the 6-digit code from that email. The Siswamail must be the student's own: `<matric no.>@siswa.um.edu.my`. A code is valid for 10 minutes, allows 5 tries, and a new one can be asked for once a minute.
+
+To send real emails, give the server a sender account (a Gmail account works):
+
+1. On that Google account, turn on 2-Step Verification, then create an **App password**.
+2. Either set `UMRATE_SMTP_USER` and `UMRATE_SMTP_PASS`, or create `smtp.txt` in the project folder with two lines: the sender email, then the app password.
+3. Start the server and sign up. The server console says `emailed to ...`.
+
+**No sender account?** The code is printed in the server console instead (`[sign-up code, demo mode] ... -> 123456`), so sign-up still works for the demo. Never commit `smtp.txt` (it is in `.gitignore`).
+
 ## Project layout
 
 | Folder | Contents |

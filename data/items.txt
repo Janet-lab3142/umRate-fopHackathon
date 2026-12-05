@@ -1,13 +1,19 @@
 COURSE|C001|WIX1002|Fundamentals of Programming|FSKTM|ALL|5
 COURSE|C002|WIA1002|Data Structure|FSKTM|Software Engineering|5
 COURSE|C003|GIG1012|Philosophy and Current Issues|UNI|General studies|2
-COURSE|C004|KIE1001|Electrical Circuits|ENG|Electrical Engineering|3
-CAFE|F001|Cafe Siswa FSKTM|Rice sets, drinks|FSKTM
-CAFE|F002|KK8 Cafe|Roti canai, supper until 1 am|Kolej Kediaman 8
-CAFE|F003|KK12 Cafe|Nasi lemak, drinks|Kolej Kediaman 12
-STUDYSPOT|S001|Main Library, Level 2|Quiet floor, sockets along the walls|Main Library
-STUDYSPOT|S002|UM Makerspace|Big tables, sockets everywhere|Makerspace
-STUDYSPOT|S003|Za'ba Memorial Library|Calm, usually free seats|Za'ba Memorial Library
+COURSE|C004|WIX1003|Computer Systems and Organization|FSKTM|Computer System & Technology|3
+COURSE|C005|WID2001|Knowledge Representation and Reasoning|FSKTM|Artificial Intelligence|3
+COURSE|C006|KIE1001|Electrical Circuits|ENG|Electrical Engineering|3
+COURSE|C007|KIM1002|Engineering Mechanics|ENG|Mechanical Engineering|3
+COURSE|C008|EIA1001|Principles of Microeconomics|FPE|Economics|3
+COURSE|C009|GLT1049|Academic English|UNI|Languages|3
+CAFE|F001|Cafe Siswa FSKTM|Price: RM5 to RM10, Busiest: 12 to 1 pm, Open: 7:30 am to 4 pm|Cafe Siswa FSKTM
+CAFE|F002|KK8 Cafe|Price: RM6 to RM12, Busiest: 10 pm to midnight, Open: 7 am to 1 am|KK8 Cafe
+CAFE|F003|KK12 Cafe|Price: RM5 to RM9, Busiest: 12 to 1 pm, Open: 7 am to 9 pm|KK12 Cafe
+CAFE|F004|Restoran Perdanasiswa|Price: RM7 to RM15, Busiest: 1 to 2 pm, Open: 8 am to 10 pm|Restoran Perdanasiswa
+STUDYSPOT|S001|Main Library, Level 2|Open: 8 am to 10 pm, Sockets: Along the walls, Full by: 10 am in exam weeks|Main Library, Level 2
+STUDYSPOT|S002|UM Makerspace|Open: 8 am to 11 pm, Has: 3D printers, whiteboards, Fits: Groups of 6|UM Makerspace
+STUDYSPOT|S003|Za'ba Memorial Library|Open: 8 am to 5 pm, Sockets: Very few, Seats: Usually free|Za'ba Memorial Library
 PARTY|P001|Party A|Fictional party for the demo
 PARTY|P002|Party B|Fictional party for the demo
 PARTY|P003|Party C|Fictional party for the demo
